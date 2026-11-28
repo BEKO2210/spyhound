@@ -58,6 +58,7 @@ class AppCollector(private val context: Context) {
                 certSha1 = sha1,
                 certSha256 = sha256,
                 installer = installer(p.packageName),
+                initiator = initiator(p.packageName),
                 isSystem = system,
                 firstInstall = p.firstInstallTime,
                 grantedPermissions = granted(p),
@@ -86,6 +87,10 @@ class AppCollector(private val context: Context) {
     }
 
     @Suppress("DEPRECATION")
+    private fun initiator(pkg: String): String? = runCatching {
+        if (Build.VERSION.SDK_INT >= 30) pm.getInstallSourceInfo(pkg).initiatingPackageName else null
+    }.getOrNull()
+
     private fun installer(pkg: String): String? = runCatching {
         if (Build.VERSION.SDK_INT >= 30) pm.getInstallSourceInfo(pkg).installingPackageName else pm.getInstallerPackageName(pkg)
     }.getOrNull()

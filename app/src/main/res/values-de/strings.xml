@@ -598,4 +598,8 @@
     <string name="share_choice_summary_body">Nur Anzahlen, die Namen gefundener Indikatoren und was nicht geprüft wurde. Keine Apps, keine Gerätedaten. Für eine andere App, die dich warnen möchte, etwa vor einer Schlüssel-Wiederherstellung. Sie ist nicht signiert: Keine Funde heißt nie, dass dein Handy sicher ist.</string>
     <string name="share_summary_subject">Spyhound Kurzfassung</string>
     <string name="no_app_for_this">Auf diesem Gerät gibt es keine App, die das öffnen kann.</string>
+    <string name="history_gap_read_failed">Ein Teil war nicht lesbar – Details nicht gespeichert</string>
+    <string name="history_gap_bugreport_part">Ein Teil des Fehlerberichts fehlte – Details nicht gespeichert</string>
+    <string name="history_lead_omitted">Hinweis – Details nicht gespeichert</string>
+    <string name="info_repo_isdi">Cornell ISDi App-Liste (stopipv/isdi)</string>
 </resources>

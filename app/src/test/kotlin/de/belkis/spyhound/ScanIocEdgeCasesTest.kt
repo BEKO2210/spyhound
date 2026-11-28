@@ -67,6 +67,21 @@ class ScanIocEdgeCasesTest {
         assertTrue(leads.single().detail.contains("sbrowser"))
     }
 
+    @Test fun aStoreNameGivenOverTheCableIsStillSideloading() {
+        // "adb install -i com.android.vending app.apk" names the Play Store as installer; the system records the shell
+        // as the one who asked.
+        val apps = listOf(
+            AppRecord("spoofed", installer = "com.android.vending", initiator = "com.android.shell", accessibility = true),
+            AppRecord("spoofed.wearable", installer = "com.samsung.android.app.watchmanager", initiator = "com.android.shell", notificationAccess = true),
+            AppRecord("real.store", installer = "com.android.vending", initiator = "com.android.vending", notificationAccess = true),
+            AppRecord("old.android", installer = "com.android.vending", initiator = null, notificationAccess = true),
+        )
+        val leads = AppAnalyzer.analyze(apps, IocSet(emptyList()), "self").leads.filter { it.kind == LeadKind.SIDELOADED_APP }
+        assertEquals(listOf("App spoofed (spoofed)", "App spoofed.wearable (spoofed.wearable)"), leads.map { it.where })
+        assertTrue(leads.all { it.detail.startsWith(AppAnalyzer.VIA_SHELL_TEXT) })
+        assertTrue(TextsEn.text(leads.first().detail).startsWith("Installed through USB debugging"))
+    }
+
     @Test fun honorStoreIsNotSideloading() {
         val apps = listOf(
             AppRecord("com.tencent.mm", installer = "com.hihonor.appmarket", notificationAccess = true),

@@ -15,6 +15,8 @@ data class AppRecord(
     val certSha1: List<String> = emptyList(),
     val certSha256: List<String> = emptyList(),
     val installer: String? = null,
+    /** Who asked the system to install it (Android 11+). Set by the system from the caller, unlike [installer]. */
+    val initiator: String? = null,
     val isSystem: Boolean = false,
     val firstInstall: Long = 0,
     val grantedPermissions: Set<String> = emptySet(),
@@ -32,6 +34,9 @@ data class AppRecord(
  */
 object AppAnalyzer {
     const val NAME = "Apps"
+
+    const val SHELL_PACKAGE = "com.android.shell"
+    const val VIA_SHELL_TEXT = "Über USB-Debugging installiert, nennt aber einen App-Store als Quelle"
 
     /** Installers that are app stores. Anything else installed a third-party app by hand. */
     val STORES = setOf(
@@ -118,9 +123,13 @@ object AppAnalyzer {
                 r.lead(where, text, WHY_DUAL_USE, LeadKind.DUAL_USE_APP)
                 continue
             }
-            val sideloaded = app.installer == null || app.installer !in STORES
+            // "adb install -i <store>" lets anyone with the cable name a store as installer. The initiator is taken
+            // from the caller by the system, so an install that came through the shell is not a store install.
+            val viaShell = app.installer in STORES && app.initiator == SHELL_PACKAGE
+            val sideloaded = app.installer == null || app.installer !in STORES || viaShell
             if (sideloaded) {
-                var text = "Nicht aus einem App-Store installiert (Installiert von: ${app.installer ?: "unbekannt"})"
+                var text = (if (viaShell) VIA_SHELL_TEXT else "Nicht aus einem App-Store installiert") +
+                    " (Installiert von: ${app.installer ?: "unbekannt"})"
                 if (powers.isNotEmpty()) text += ". Darf: " + powers.joinToString(", ")
                 if (app.hiddenFromLauncher) text += ". Hat kein Symbol im App-Menü"
                 // Like the desktop toolkit: a sideloaded app is only worth a look together with powers.

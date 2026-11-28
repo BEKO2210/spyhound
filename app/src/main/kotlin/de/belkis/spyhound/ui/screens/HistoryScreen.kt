@@ -52,6 +52,7 @@ import de.belkis.spyhound.background.BackgroundReportStore
 import de.belkis.spyhound.background.ScanHistoryEntry
 import de.belkis.spyhound.scan.AccessLevel
 import de.belkis.spyhound.scan.GapFix
+import de.belkis.spyhound.scan.GapKind
 import de.belkis.spyhound.scan.Report
 import de.belkis.spyhound.scan.TextsDe
 import de.belkis.spyhound.scan.TextsEn
@@ -185,15 +186,14 @@ fun HistoryResultScreen(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val texts = if (locale.language == Locale.GERMAN.language) TextsDe else TextsEn
-    val omitted = stringResource(R.string.history_details_omitted)
-    val localizedReport = remember(entry.report, texts, omitted) {
-        entry.report.localized(texts).also { report ->
-            report.checks.forEach { check ->
-                check.findings.replaceAll { it.copy(detail = it.detail.ifBlank { omitted }) }
-                check.leads.replaceAll { it.copy(where = it.where.ifBlank { omitted }) }
-                check.gaps.replaceAll { it.copy(detail = it.detail.ifBlank { omitted }) }
-            }
-        }
+    val placeholders = HistoryPlaceholders(
+        omitted = stringResource(R.string.history_details_omitted),
+        readFailed = stringResource(R.string.history_gap_read_failed),
+        bugreportPart = stringResource(R.string.history_gap_bugreport_part),
+        lead = stringResource(R.string.history_lead_omitted),
+    )
+    val localizedReport = remember(entry.report, texts, placeholders) {
+        entry.report.localized(texts).also { it.fillOmitted(placeholders) }
     }
     val formattedDate = remember(entry.timestamp, locale, zoneId) {
         formatHistoryTimestamp(entry.timestamp, locale, zoneId)
@@ -588,3 +588,37 @@ fun HistoryEntryCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier,
     )
 }
+
+internal data class HistoryPlaceholders(val omitted: String, val readFailed: String, val bugreportPart: String, val lead: String)
+
+/**
+ * Saved results keep no personal text. Each emptied entry gets a title that says what kind of entry it was, and
+ * entries that would read the same within one check are numbered, so two cards are never indistinguishable.
+ */
+internal fun Report.fillOmitted(labels: HistoryPlaceholders) {
+    fun numbered(titles: List<String>): List<String> {
+        val total = titles.groupingBy { it }.eachCount()
+        val seen = HashMap<String, Int>()
+        return titles.map { title ->
+            val n = seen.merge(title, 1, Int::plus)!!
+            if (total.getValue(title) > 1) "$title ($n)" else title
+        }
+    }
+    checks.forEach { check ->
+        check.findings.replaceAll { it.copy(detail = it.detail.ifBlank { labels.omitted }) }
+        val blankLeads = check.leads.withIndex().filter { it.value.where.isBlank() }
+        numbered(blankLeads.map { labels.lead }).forEachIndexed { i, title ->
+            check.leads[blankLeads[i].index] = blankLeads[i].value.copy(where = title)
+        }
+        val blankGaps = check.gaps.withIndex().filter { it.value.detail.isBlank() }
+        val gapTitles = blankGaps.map {
+            when (it.value.kind) {
+                GapKind.READ_FAILED -> labels.readFailed
+                GapKind.BUGREPORT_PART -> labels.bugreportPart
+                else -> labels.omitted
+            }
+        }
+        numbered(gapTitles).forEachIndexed { i, title -> check.gaps[blankGaps[i].index] = blankGaps[i].value.copy(detail = title) }
+    }
+}
+

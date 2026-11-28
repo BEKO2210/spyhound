@@ -161,6 +161,10 @@ object TextsEn : Texts {
             "This app file matches a published spyware sample${m.groupValues[1]}." },
         Regex("^Die App ist mit einem Zertifikat signiert, das Forscher einer Spyware zuordnen(.*)\\.$") to { m: MatchResult ->
             "This app is signed with a certificate linked to spyware by researchers${m.groupValues[1]}." },
+        Regex("^Über USB-Debugging installiert, nennt aber einen App-Store als Quelle \\(Installiert von: (.*?)\\)(?:\\. Darf: (.*?))?(\\. Hat kein Symbol im App-Menü)?$") to { m: MatchResult ->
+            "Installed through USB debugging, but names an app store as its source (installer: ${text(m.groupValues[1])})" +
+                (if (m.groupValues[2].isEmpty()) "" else ". Can: " + m.groupValues[2].split(", ").joinToString(", ") { text(it) }) +
+                (if (m.groupValues[3].isEmpty()) "" else ". No launcher icon") },
         Regex("^Nicht aus einem App-Store installiert \\(Installiert von: (.*?)\\)(?:\\. Darf: (.*?))?(\\. Hat kein Symbol im App-Menü)?$") to { m: MatchResult ->
             "Installed outside an app store (installer: ${text(m.groupValues[1])})" +
                 (if (m.groupValues[2].isEmpty()) "" else ". Can: " + m.groupValues[2].split(", ").joinToString(", ") { text(it) }) +
