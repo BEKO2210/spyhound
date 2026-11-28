@@ -35,10 +35,10 @@ jobs:
         env:
           # Same files as Maven Central, checked against their SHA-512 by Robolectric.
           ROBOLECTRIC_REPO_URL: https://maven-central.storage-download.googleapis.com/maven2
-        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug
+        run: scripts/ci-gradle.sh :app:testDebugUnitTest :app:lintDebug :app:verifyRoborazziDebug
 
       - name: Unsigned release build
-        run: ./gradlew --no-daemon :app:assembleRelease
+        run: scripts/ci-gradle.sh :app:assembleRelease
 
       - name: Keep reports on failure
         if: failure()
