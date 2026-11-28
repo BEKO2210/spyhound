@@ -531,13 +531,13 @@
   "id": "malwarebazaar-android",
   "name": "abuse.ch MalwareBazaar Android",
   "repo": "BEKO2210/spyhound",
-  "commit": "e57e8f2f5d170b972ebfca73cdfbe085f8d3ad1a",
+  "commit": "c87a76fd9ec4032559824c225c2df394c5944f96",
   "path": "data/malwarebazaar/android.tsv",
   "format": "malwarebazaar-tsv",
   "cite": "abuse.ch MalwareBazaar, in collaboration with Spamhaus Technology",
   "category": "malware",
   "family": "",
-  "sha256": "aca34316e0ea7b11e4065b728ef0f01825fbea471d4fe1550ec44ce24ac8f7bb"
+  "sha256": "a74f6de024fc146a0a6a76478a099e4f8e124aba46d24bce91fe2c64c02b87f8"
  },
  {
   "id": "isdi-app-flags",
