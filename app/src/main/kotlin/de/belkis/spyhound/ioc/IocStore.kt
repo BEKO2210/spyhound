@@ -38,6 +38,24 @@ internal data class CatalogSources(
 
 class LoadedIocs(val set: IocSet, val status: IocStatus)
 
+/** Why a source could not be loaded. The screen turns it into a sentence in the user's language. */
+enum class UpdateFailure {
+    NO_CONNECTION, SERVER, STORAGE, INVALID;
+
+    companion object {
+        fun of(error: Throwable): UpdateFailure = when (error) {
+            is IllegalArgumentException -> INVALID
+            else -> generateSequence(error) { it.cause }.filterIsInstance<SourceException>().firstOrNull()?.reason
+                ?: NO_CONNECTION
+        }
+    }
+}
+
+class SourceException(val reason: UpdateFailure, message: String, cause: Throwable? = null) : IOException(message, cause)
+
+/** [downloaded] counts only files fetched in this run; files that were already there and intact are not in it. */
+data class UpdateResult(val downloaded: Int, val failures: List<Pair<String, UpdateFailure>>)
+
 /** A tracker or phishing domain list hit: [domain] is the listed entry, [family] the label of its source. */
 data class DomainMatch(val category: Category, val family: String, val domain: String)
 
@@ -122,23 +140,25 @@ class IocStore(private val context: Context) {
         bundled = if (s.bundled) { { runCatching { context.assets.open("iocs/${s.fileName}").use { it.readBytes() } }.getOrNull() } } else null,
     )
 
-    /** Downloads every source not shipped in the app. Returns (ok, failed) counts. Network only here. */
-    suspend fun update(onProgress: (String) -> Unit = {}): Pair<Int, List<String>> = withContext(Dispatchers.IO) {
-        var ok = 0
-        val failed = ArrayList<String>()
+    /** Downloads every source not shipped in the app that is missing or no longer matches its pin. Network only here. */
+    suspend fun update(onProgress: (String) -> Unit = {}): UpdateResult = withContext(Dispatchers.IO) {
+        var downloaded = 0
+        val failures = ArrayList<Pair<String, UpdateFailure>>()
         for (s in (catalog() + domainCatalog()).filter { !it.bundled }) {
             onProgress(s.name)
             val target = File(dir, s.fileName)
-            if (target.isFile && sha256(target.readBytes()) == s.sha256) { ok++; continue }
+            if (target.isFile && sha256(target.readBytes()) == s.sha256) continue
             runCatching {
                 val bytes = download(s)
                 val got = sha256(bytes)
-                if (got != s.sha256) throw IOException("Prüfsumme stimmt nicht (${got.take(12)} statt ${s.sha256.take(12)})")
+                if (got != s.sha256) {
+                    throw SourceException(UpdateFailure.INVALID, "Prüfsumme stimmt nicht (${got.take(12)} statt ${s.sha256.take(12)})")
+                }
                 val tmp = File(dir, s.fileName + ".part")
                 replaceAtomically(tmp, target, bytes)
-            }.onSuccess { ok++ }.onFailure { failed += "${s.name}: ${it.message}" }
+            }.onSuccess { downloaded++ }.onFailure { failures += s.name to UpdateFailure.of(it) }
         }
-        ok to failed
+        UpdateResult(downloaded, failures)
     }
 
     private fun download(s: FeedSource): ByteArray {
@@ -166,10 +186,12 @@ class IocStore(private val context: Context) {
         if (url.host == "api.github.com") conn.setRequestProperty("Accept", apiAccept)
         // Android's default agent names the phone model and build; the server needs neither.
         conn.setRequestProperty("User-Agent", USER_AGENT)
-        conn.connectTimeout = 20_000
-        conn.readTimeout = 60_000
+        conn.connectTimeout = 15_000
+        conn.readTimeout = 20_000
+        // The read timeout only limits one pause; a server that trickles bytes must not hold the screen for minutes.
+        val deadline = System.nanoTime() + MAX_TRANSFER_NANOS
         try {
-            if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
+            if (conn.responseCode != 200) throw SourceException(UpdateFailure.SERVER, "HTTP ${conn.responseCode}")
             return conn.inputStream.use { input ->
                 val out = java.io.ByteArrayOutputStream()
                 val buf = ByteArray(64 shl 10)
@@ -177,7 +199,8 @@ class IocStore(private val context: Context) {
                     val n = input.read(buf)
                     if (n < 0) break
                     out.write(buf, 0, n)
-                    if (out.size() > limit) throw IOException("Datei zu groß")
+                    if (out.size() > limit) throw SourceException(UpdateFailure.INVALID, "Datei zu groß")
+                    if (System.nanoTime() > deadline) throw SourceException(UpdateFailure.NO_CONNECTION, "zu langsam")
                 }
                 out.toByteArray()
             }
@@ -241,7 +264,7 @@ class IocStore(private val context: Context) {
 
         const val USER_AGENT = "Spyhound"
         val CURATED = listOf("adfection_iocs.txt", "curated_mercenary.txt", "curated_targeted.txt")
-        private val CURATED_SHA256 = mapOf(
+        internal val CURATED_SHA256 = mapOf(
             "adfection_iocs.txt" to "42bff7164687f1faf6ab5691738e156f72684cadbf63e403150e02acc65ad518",
             "curated_mercenary.txt" to "2508f48565144b9b63d47f916379f7c829a5541cdd63cd42d8bd225b4cc29e21",
             "curated_targeted.txt" to "ec4f889d31eff92249c59476a06e83d2d447409d54d0f46a36801c634e30f533",
@@ -249,6 +272,7 @@ class IocStore(private val context: Context) {
         const val KNOWN_GOOD = "knowngood-system.sha256"
         private const val MAX_DOWNLOAD = 64 shl 20
         private const val MAX_RELEASE_INFO = 1 shl 20
+        private const val MAX_TRANSFER_NANOS = 90_000_000_000L
         private val DOWNLOAD_HOSTS = setOf("raw.githubusercontent.com", "api.github.com")
 
         /**
@@ -311,7 +335,7 @@ class IocStore(private val context: Context) {
                 }
             } catch (e: IOException) {
                 tmp.delete()
-                throw IOException("konnte nicht gespeichert werden", e)
+                throw SourceException(UpdateFailure.STORAGE, "konnte nicht gespeichert werden", e)
             }
         }
 

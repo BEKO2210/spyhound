@@ -135,8 +135,11 @@
     <string name="dns_hit_blocked">blockiert</string>
     <string name="dns_filter_note">Spyware-Treffer werden immer gemeldet und nie gesperrt, damit die Spur als Beweis erhalten bleibt. Tracker-Treffer stehen nur in der Liste, ohne Benachrichtigung. Sperren kann dazu führen, dass manche Seiten oder Apps nicht richtig laden.</string>
     <string name="vm_connecting">Verbinde …</string>
-    <string name="vm_sources_loaded">Alle %1$d Quellen aktuell – %2$d neu geladen und geprüft.</string>
-    <string name="vm_sources_failed">%1$d geladen, %2$d fehlgeschlagen: %3$s</string>
+    <string name="update_done_new">%1$d Quellen bereit · %2$d neu geladen</string>
+    <string name="update_done_current">%1$d Quellen bereit · alle schon aktuell</string>
+    <string name="update_failed_server">GitHub antwortet nicht – später erneut versuchen</string>
+    <string name="update_failed_storage">Speichern fehlgeschlagen – ist der Speicher voll?</string>
+    <string name="update_failed_invalid">Eine Liste passt nicht zu ihrer Prüfsumme und wird nicht benutzt</string>
     <string name="vm_connecting_shizuku">Verbinde mit Shizuku …</string>
     <string name="vm_requesting_root">Frage Root-Zugriff an … (Root-Manager bestätigen)</string>
     <string name="vm_start">Start</string>

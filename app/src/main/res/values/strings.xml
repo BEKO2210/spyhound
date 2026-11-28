@@ -135,8 +135,11 @@
     <string name="dns_hit_blocked">blocked</string>
     <string name="dns_filter_note">Spyware matches are always reported and never blocked, so the trace stays as evidence. Tracker matches are only listed here, without a notification. Blocking can stop some sites or apps from loading properly.</string>
     <string name="vm_connecting">Connecting…</string>
-    <string name="vm_sources_loaded">All %1$d sources up to date – %2$d downloaded and checked.</string>
-    <string name="vm_sources_failed">%1$d loaded, %2$d failed: %3$s</string>
+    <string name="update_done_new">%1$d sources ready · %2$d downloaded</string>
+    <string name="update_done_current">%1$d sources ready · all already current</string>
+    <string name="update_failed_server">GitHub did not answer – try again later</string>
+    <string name="update_failed_storage">Could not save – is the storage full?</string>
+    <string name="update_failed_invalid">A list does not match its checksum and is not used</string>
     <string name="vm_connecting_shizuku">Connecting to Shizuku…</string>
     <string name="vm_requesting_root">Requesting root access… (confirm in root manager)</string>
     <string name="vm_start">Starting</string>

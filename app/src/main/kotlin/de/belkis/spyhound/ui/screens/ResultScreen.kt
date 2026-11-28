@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
@@ -31,6 +32,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -95,6 +98,7 @@ import de.belkis.spyhound.ui.design.SpySpacing
 import de.belkis.spyhound.ui.design.SpyTypeScale
 import de.belkis.spyhound.ui.design.countUp
 import de.belkis.spyhound.ui.formatCount
+import de.belkis.spyhound.ui.UpdateOutcome
 import de.belkis.spyhound.ui.joinAccessibilitySentenceParts
 import de.belkis.spyhound.ui.design.rememberReducedMotion
 import de.belkis.spyhound.ui.design.staggeredAppear
@@ -113,8 +117,8 @@ fun ResultScreen(
     onShareSummary: (() -> Unit)? = null,
     /** Name of the list being loaded while "load sources" runs, and the outcome afterwards. */
     sourcesUpdating: String? = null,
-    sourcesMessage: String? = null,
-) = CompositionLocalProvider(LocalSourcesUpdate provides SourcesUpdate(sourcesUpdating, sourcesMessage)) {
+    sourcesOutcome: UpdateOutcome? = null,
+) = CompositionLocalProvider(LocalSourcesUpdate provides SourcesUpdate(sourcesUpdating, sourcesOutcome)) {
     var shareChoice by remember { mutableStateOf(false) }
     if (shareChoice && onShareSummary != null) ShareChoiceDialog(
         onFull = { shareChoice = false; onShare() },
@@ -201,7 +205,7 @@ private fun ShareChoiceDialog(onFull: () -> Unit, onSummary: () -> Unit, onDismi
 internal val LocalHistoricalResult = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /** What "load sources" is doing, so the card that offers it can answer the tap where the user tapped. */
-internal data class SourcesUpdate(val updating: String? = null, val message: String? = null)
+internal data class SourcesUpdate(val updating: String? = null, val outcome: UpdateOutcome? = null)
 internal val LocalSourcesUpdate = androidx.compose.runtime.compositionLocalOf { SourcesUpdate() }
 
 @Composable
@@ -551,8 +555,10 @@ private fun GuidanceCard(entry: ResultEntry.Card, onGapFix: (GapFix) -> Unit, on
                         )
                         if (loading != null) {
                             // Fixed slot: the answer to the tap appears without moving the cards below.
-                            val feedback = rememberUpdateFeedback(loading.message)
-                            Box(Modifier.fillMaxWidth().height(20.dp)) {
+                            val feedback = rememberUpdateFeedback(loading.outcome)
+                            val intoView = remember { BringIntoViewRequester() }
+                            LaunchedEffect(feedback) { if (feedback != null) intoView.bringIntoView() }
+                            Box(Modifier.fillMaxWidth().heightIn(min = 40.dp).bringIntoViewRequester(intoView)) {
                                 CardFeedbackLine(message = feedback?.display, isError = feedback?.isError == true)
                             }
                         }

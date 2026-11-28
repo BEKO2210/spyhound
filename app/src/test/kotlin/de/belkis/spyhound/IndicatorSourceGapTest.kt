@@ -39,16 +39,31 @@ class IndicatorSourceGapTest {
         )
     }
 
+    @Test
+    fun missingGapUsesSingularAndPluralInGermanAndEnglish() {
+        assertGap(
+            missing = listOf(source("one", "Quelle Eins")),
+            german = "1 Indikator-Quelle ist noch nicht geladen (Quelle Eins).",
+            english = "1 indicator source is not loaded (Quelle Eins).",
+        )
+        assertGap(
+            missing = listOf(source("one", "Quelle Eins"), source("two", "Quelle Zwei")),
+            german = "2 Indikator-Quellen sind noch nicht geladen (Quelle Eins, Quelle Zwei).",
+            english = "2 indicator sources are not loaded (Quelle Eins, Quelle Zwei).",
+        )
+    }
+
     private fun assertGap(
+        missing: List<FeedSource> = emptyList(),
         outdated: List<FeedSource> = emptyList(),
         corrupt: List<FeedSource> = emptyList(),
         german: String,
         english: String,
     ) {
         val status = IocStatus(
-            sources = outdated.size + corrupt.size,
+            sources = missing.size + outdated.size + corrupt.size,
             available = 0,
-            missing = emptyList(),
+            missing = missing,
             corrupt = corrupt,
             outdated = outdated,
         )

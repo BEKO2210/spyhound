@@ -381,7 +381,7 @@ class MainActivity : AppCompatActivity() {
                             },
                             heroSymbolModifier = sharedRadar,
                             sourcesUpdating = state.updating,
-                            sourcesMessage = state.updateMessage,
+                            sourcesOutcome = state.updateOutcome,
                         )
                     }
                     RootScreen.SCAN -> {
@@ -396,7 +396,6 @@ class MainActivity : AppCompatActivity() {
                         state = state.copy(
                             busy = state.busy?.let(currentTexts()::text),
                             bannerMessage = state.bannerMessage?.let(currentTexts()::text),
-                            updateMessage = state.updateMessage?.let(currentTexts()::text),
                         ),
                         onScan = { vm.startScan() },
                         onUpdateIndicators = { vm.updateIndicators() },

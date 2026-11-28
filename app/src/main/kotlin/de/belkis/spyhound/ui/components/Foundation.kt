@@ -93,7 +93,7 @@ fun SpyCard(
     )
 }
 
-/** One-line feedback under a card action; omitted entirely when there is nothing to show. */
+/** Short feedback under a card action, two lines at most; omitted entirely when there is nothing to show. */
 @Composable
 fun CardFeedbackLine(
     message: String?,
@@ -105,7 +105,7 @@ fun CardFeedbackLine(
     Box(
         modifier
             .fillMaxWidth()
-            .height(20.dp),
+            .heightIn(min = 20.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
@@ -125,7 +125,7 @@ fun CardFeedbackLine(
                 message,
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (isError) SpyColors.IvoryMuted else SpyColors.Clear,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

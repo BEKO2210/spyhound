@@ -180,6 +180,8 @@ object TextsEn : Texts {
             "System log mentions ${text(m.groupValues[1])}, which researchers link to spyware. A mention alone does not prove contact." },
         Regex("^Der Bootloader ist entsperrt \\(.*") to { m: MatchResult ->
             m.value.replace("Der Bootloader ist entsperrt", "Bootloader is unlocked") },
+        Regex("^1 Indikator-Quelle ist noch nicht geladen \\((.*)\\)\\.$") to { m: MatchResult ->
+            "1 indicator source is not loaded (${m.groupValues[1]})." },
         Regex("^(\\d+) Indikator-Quellen sind noch nicht geladen \\((.*)\\)\\.$") to { m: MatchResult ->
             "${m.groupValues[1]} indicator sources are not loaded (${m.groupValues[2]})." },
         Regex("^1 Indikator-Quelle ist veraltet und wurde nicht benutzt \\((.*)\\)\\.$") to { m: MatchResult ->

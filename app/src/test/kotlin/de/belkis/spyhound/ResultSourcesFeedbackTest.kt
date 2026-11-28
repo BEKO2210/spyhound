@@ -17,6 +17,8 @@ import de.belkis.spyhound.scan.GapFix
 import de.belkis.spyhound.scan.Report
 import de.belkis.spyhound.ui.SpyhoundScaffold
 import de.belkis.spyhound.ui.SpyhoundTheme
+import de.belkis.spyhound.ui.UpdateOutcome
+import de.belkis.spyhound.ioc.UpdateFailure
 import de.belkis.spyhound.ui.screens.ResultScreen
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,10 +47,10 @@ class ResultSourcesFeedbackTest {
         device = "Example",
     )
 
-    private fun ComposeUiTest.openCard(updating: String?, message: String?) {
+    private fun ComposeUiTest.openCard(updating: String?, outcome: UpdateOutcome?) {
         setContent {
             SpyhoundTheme { SpyhoundScaffold {
-                ResultScreen(report, {}, {}, {}, {}, {}, sourcesUpdating = updating, sourcesMessage = message)
+                ResultScreen(report, {}, {}, {}, {}, {}, sourcesUpdating = updating, sourcesOutcome = outcome)
             } }
         }
         val card = hasContentDescription(gapText, substring = true)
@@ -58,15 +60,23 @@ class ResultSourcesFeedbackTest {
 
     @Test
     fun outcomeIsShownInTheCard() = runComposeUiTest {
-        val done = "All 46 sources current – 1 newly loaded and verified."
-        openCard(updating = null, message = done)
+        val done = "46 sources ready · 1 downloaded"
+        openCard(updating = null, outcome = UpdateOutcome(available = 46, downloaded = 1, failed = 0, reason = null))
         onNode(hasScrollToNodeAction()).performScrollToNode(hasText(done))
         onNodeWithText(done).assertIsDisplayed()
     }
 
     @Test
+    fun aRejectedListIsNamedAsSuchNotAsAMissingConnection() = runComposeUiTest {
+        val text = "A list does not match its checksum and is not used"
+        openCard(updating = null, outcome = UpdateOutcome(45, 0, 1, UpdateFailure.INVALID))
+        onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+        onNodeWithText(text).assertIsDisplayed()
+    }
+
+    @Test
     fun buttonShowsProgressAndCannotBeTappedTwice() = runComposeUiTest {
-        openCard(updating = "Connecting …", message = null)
+        openCard(updating = "Connecting …", outcome = null)
         onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Connecting …"))
         onNodeWithText("Connecting …").assertIsDisplayed()
         onNode(hasText("Connecting …") and androidx.compose.ui.test.hasClickAction()).assertIsNotEnabled()

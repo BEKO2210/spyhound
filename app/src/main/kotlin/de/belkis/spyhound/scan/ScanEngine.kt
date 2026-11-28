@@ -269,10 +269,12 @@ class ScanEngine(
         internal fun indicatorSourceGaps(status: IocStatus): List<Gap> =
             CheckResult("Indikatoren").apply {
                 status.missing.takeIf { it.isNotEmpty() }?.let { sources ->
-                    gap(
-                        "${sources.size} Indikator-Quellen sind noch nicht geladen (${sources.joinToString { it.name }}).",
-                        GapFix.UPDATE_INDICATORS,
-                    )
+                    val detail = if (sources.size == 1) {
+                        "1 Indikator-Quelle ist noch nicht geladen (${sources.single().name})."
+                    } else {
+                        "${sources.size} Indikator-Quellen sind noch nicht geladen (${sources.joinToString { it.name }})."
+                    }
+                    gap(detail, GapFix.UPDATE_INDICATORS)
                 }
                 status.outdated.takeIf { it.isNotEmpty() }?.let { sources ->
                     val detail = if (sources.size == 1) {

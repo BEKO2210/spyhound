@@ -25,6 +25,7 @@ import de.belkis.spyhound.ioc.AppRelease
 import de.belkis.spyhound.BuildConfig
 import de.belkis.spyhound.ioc.IocStore
 import de.belkis.spyhound.ioc.LoadedIocs
+import de.belkis.spyhound.ioc.UpdateFailure
 import de.belkis.spyhound.scan.AccessLevel
 import de.belkis.spyhound.scan.CheckResult
 import de.belkis.spyhound.collect.HardeningCollector
@@ -63,6 +64,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 
+/** Result of "update sources": how many lists are usable now, how many were fetched, and why some were not. */
+data class UpdateOutcome(val available: Int, val downloaded: Int, val failed: Int, val reason: UpdateFailure?)
+
 data class UiState(
     val iocs: LoadedIocs? = null,
     val access: AccessLevel = AccessLevel.APP,
@@ -75,7 +79,7 @@ data class UiState(
     val smsGranted: Boolean = false,
     val filesGranted: Boolean = false,
     val updating: String? = null,
-    val updateMessage: String? = null,
+    val updateOutcome: UpdateOutcome? = null,
     /** Version of a newer Spyhound release, known only after a source update the user started. */
     val appUpdate: String? = null,
     val progress: Progress? = null,
@@ -241,15 +245,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun updateIndicators() = viewModelScope.launch {
-        _state.update { it.copy(updating = s(R.string.vm_connecting), updateMessage = null) }
-        val (ok, failed) = store.update { name -> _state.update { s -> s.copy(updating = name) } }
+        _state.update { it.copy(updating = s(R.string.vm_connecting), updateOutcome = null) }
+        val result = store.update { name -> _state.update { s -> s.copy(updating = name) } }
         val loaded = store.load()
         val newer = store.latestAppVersion()?.takeIf { AppRelease.isNewer(it, BuildConfig.VERSION_NAME) }
         _state.update {
             it.copy(
                 iocs = loaded, updating = null, appUpdate = newer,
-                // Lead with the total so the message matches the "x of y sources" line above it.
-                updateMessage = if (failed.isEmpty()) s(R.string.vm_sources_loaded, loaded.status.available, ok) else s(R.string.vm_sources_failed, ok, failed.size, failed.first()),
+                // The most serious reason wins: a list that fails its checksum matters more than a dropped connection.
+                updateOutcome = UpdateOutcome(
+                    available = loaded.status.available,
+                    downloaded = result.downloaded,
+                    failed = result.failures.size,
+                    reason = result.failures.maxOfOrNull { f -> f.second },
+                ),
             )
         }
     }

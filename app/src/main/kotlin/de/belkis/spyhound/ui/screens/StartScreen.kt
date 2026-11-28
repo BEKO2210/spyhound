@@ -93,6 +93,8 @@ import de.belkis.spyhound.dns.DnsHit
 import de.belkis.spyhound.ioc.Category
 import de.belkis.spyhound.scan.AccessLevel
 import de.belkis.spyhound.ui.SpyColors
+import de.belkis.spyhound.ui.UpdateOutcome
+import de.belkis.spyhound.ioc.UpdateFailure
 import de.belkis.spyhound.ui.SpyTypographyExtras
 import de.belkis.spyhound.ui.UiState
 import de.belkis.spyhound.ui.components.CardFeedbackLine
@@ -356,7 +358,7 @@ fun StartScreen(
                 }
             }
             state.iocs?.let { loaded ->
-                val updateFeedback = rememberUpdateFeedback(state.updateMessage)
+                val updateFeedback = rememberUpdateFeedback(state.updateOutcome)
                 SpyCard(Modifier.then(staggeredAppear(staggerIndex++))) {
                     SectionHeader(
                         label = stringResource(R.string.t_062),
@@ -400,7 +402,6 @@ fun StartScreen(
                     CardFeedbackLine(
                         message = updateFeedback?.display,
                         isError = updateFeedback?.isError == true,
-                        contentDescription = state.updateMessage,
                     )
                     state.appUpdate?.let { version ->
                         Text(
@@ -759,11 +760,17 @@ private fun DnsFilterRow(
 internal data class UpdateFeedback(val display: String, val isError: Boolean)
 
 @Composable
-internal fun rememberUpdateFeedback(raw: String?): UpdateFeedback? {
-    if (raw == null) return null
-    val errorShort = stringResource(R.string.start_update_error)
-    val isError = raw.contains("failed", ignoreCase = true) || raw.contains("fehlgeschlagen", ignoreCase = true)
-    return UpdateFeedback(if (isError) errorShort else raw, isError)
+internal fun rememberUpdateFeedback(outcome: UpdateOutcome?): UpdateFeedback? {
+    if (outcome == null) return null
+    val text = when (outcome.reason) {
+        null -> if (outcome.downloaded > 0) stringResource(R.string.update_done_new, outcome.available, outcome.downloaded)
+        else stringResource(R.string.update_done_current, outcome.available)
+        UpdateFailure.NO_CONNECTION -> stringResource(R.string.start_update_error)
+        UpdateFailure.SERVER -> stringResource(R.string.update_failed_server)
+        UpdateFailure.STORAGE -> stringResource(R.string.update_failed_storage)
+        UpdateFailure.INVALID -> stringResource(R.string.update_failed_invalid)
+    }
+    return UpdateFeedback(text, outcome.reason != null)
 }
 
 @Composable
