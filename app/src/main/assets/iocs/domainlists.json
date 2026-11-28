@@ -15,13 +15,13 @@
     "id": "stevenblack-adhoc",
     "name": "Werbung und zweifelhafte Domains",
     "repo": "StevenBlack/hosts",
-    "commit": "681b61eceef1cabaa434394a97babef5d57bdc78",
+    "commit": "0748ee8d4feb3c842f43e0b29e645132ce295074",
     "path": "data/StevenBlack/hosts",
     "format": "domain-list",
     "cite": "Steven Black, hosts, data/StevenBlack (MIT)",
     "category": "tracker",
     "family": "Werbung",
-    "sha256": "ff23dae18957de81e4ea634ec7a9eccd9949cfb0eb50345b7aaf5d6172914fc3"
+    "sha256": "095a1a197291b69a19295ac9815fbebfdf43eb68cba312c48eb864d92b074397"
   },
   {
     "id": "phishing-database-domains",
