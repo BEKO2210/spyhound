@@ -40,7 +40,7 @@ Saat für danach (wird zum Punkt mit Abnahme, sobald es dran ist):
 
 ## Kompass (aktuelle Schwerpunkte, neu geordnet 2026-11-28 nach Release 0.3.18)
 1. **Weg zu 1.0** – Gerätebreite läuft (S21 Ultra, Tab A8 neu; TABWEE W90 offen), TalkBack-Durchgang, Feldtest mit 3 Personen; F-Droid erst ab 2027-02-01 wieder einreichen (3-Monats-Regel).
-2. **0.3.18 am Gerät abnehmen, dann Funde vom 22.11.** – zuerst die Abnahme von 0.3.18 und des Update-Hinweises auf einem 0.3.17-Gerät; danach deutscher Fehlertext im englischen UI, `startActivity` ohne Absicherung, der Test, der jede Ergebnis-Art rendert, und das Datum des Indikator-Stands.
+2. **Runde vom 28.11. am Gerät belegen** – alle Befunde vom 22., 25. und 28.11. sind behoben und getestet; offen sind die Gerätebelege (Fehlergründe beim Laden, Hinweis nach 91 Tagen, `adb install -i`, Android-17-Mitschnitt) und der Text für eine abgestürzte Root-Shell. Danach 0.3.19.
 3. **Virenschutz-Quellen** – MalwareBazaar 10.152 Hashes (Abruf 2026-11-28); nächstes Wochen-Update ab 2026-12-05. Positivliste wächst mit jedem Gerät.
 4. **Rückmeldungen** – Issue #3: Damadori hält Format v1 für ausreichend (2026-11-20); Antwort/Schließen nach Belkis' OK.
 
@@ -73,30 +73,30 @@ Erledigt in 0.3.14: R1 (1439445, IocSourceSelectionTest), R2 (88faf04 + c9a783f,
   Versionsabfrage „nichts wird geladen“, obwohl die Antwort gelesen wird; Datum stand noch auf 2026-11-05. 570f103:
   Wortlaut von LEGAL.md 2.3 in `legal_privacy_body` DE/EN und beiden READMEs, Daten nachgezogen. 424 Tests und
   Bildvergleich grün.
-- [ ] **Fehlertext bei „Quellen aktualisieren“ ist im englischen UI deutsch** (`IocStore.kt:124/127`: „Prüfsumme
+- [x] **Fehlertext bei „Quellen aktualisieren“ ist im englischen UI deutsch** (`IocStore.kt:124/127`: „Prüfsumme
   stimmt nicht …“, dazu rohe Ausnahmetexte, bei `message == null` steht „null“). Trifft jeden, der offline oder
   hinter einem Anmelde-WLAN tippt. Abnahme: Fehlergrund als Aufzählung, je Grund ein Text in `values` und `values-de`,
   Test je Grund; kein deutscher Text im englischen UI.
-- [ ] **`startActivity` ohne Absicherung**: `MainActivity.kt:266, 380, 419` (Browser), `:535, :547` (Teilen),
+- [x] **`startActivity` ohne Absicherung**: `MainActivity.kt:266, 380, 419` (Browser), `:535, :547` (Teilen),
   `InfoScreen.kt:487`, dazu laut Prüfung `DeepCheckSetupIntents.kt:19`, `DnsGuard.kt:32`, Fehlerbericht-Auswahl
   `MainActivity.kt:498` (diese drei noch nicht selbst nachgesehen). Absturz auf Geräten ohne Browser oder mit
   abgeschalteter Dateiauswahl. Abnahme: jeder Aufruf fängt `ActivityNotFoundException` und zeigt einen ruhigen
   Hinweis; Robolectric-Test ohne passende App wirft nicht.
-- [ ] **`TextsEnCoverageTest` prüft handkopierte Texte** (`mirroredEngineTexts`, Z. 216–237) statt der echten aus
+- [x] **`TextsEnCoverageTest` prüft handkopierte Texte** (`mirroredEngineTexts`, Z. 216–237) statt der echten aus
   `ScanEngine`; `BUILTIN_ADB_NO_KEYSTORE` fehlt in der Liste. Gleiche Fehlerklasse wie der Absturz vom 21.11.
   Abnahme: Texte als Konstanten wie `BUILTIN_ADB_RESTART`, der Test liest die Konstanten.
-- [ ] **Ein Test, der den Ergebnisbildschirm mit jeder Art rendert** (jeder Fundtyp, jede `LeadKind`, jede `GapFix`,
+- [x] **Ein Test, der den Ergebnisbildschirm mit jeder Art rendert** (jeder Fundtyp, jede `LeadKind`, jede `GapFix`,
   jede `GapKind`, alle Karten aufgeklappt, DE und EN, auch Verlauf, `ReportText`, `ReportHandoff`). Die Demo-Daten
   zeigen nur einen Fund, einen Hinweis und zwei Lücken. Abnahme: Test läuft in der Suite und schlägt fehl, sobald ein
   Schlüssel oder Text fehlt.
-- [ ] `IocStore.CURATED_SHA256.getValue` (`IocStore.kt:225`) wirft außerhalb von `runCatching`, wenn `CURATED` und die
+- [x] `IocStore.CURATED_SHA256.getValue` (`IocStore.kt:225`) wirft außerhalb von `runCatching`, wenn `CURATED` und die
   Prüfsummen-Tabelle auseinanderlaufen. Abnahme: Test `CURATED.toSet() == CURATED_SHA256.keys`.
-- [ ] Stille Rückfälle ohne vollständigen Test: `RadarProgress.sectorForCheck`, `MalwareCoverage.sourceName`,
+- [x] Stille Rückfälle ohne vollständigen Test: `RadarProgress.sectorForCheck`, `MalwareCoverage.sourceName`,
   `sourceGroupTitleRes` und Lizenz-Zuordnung in `InfoSourceLines.kt` (neues Repo bekäme „nur auf dem Gerät“).
   Abnahme: je ein Test über alle echten Werte (Check-Namen, Quellen-IDs, `ALLOWED_REPOS`).
-- [ ] Einzahl fehlt noch bei „1 Indikator-Quellen sind noch nicht geladen“. Abnahme: „1 Indikator-Quelle ist …“ DE/EN
+- [x] Einzahl fehlt noch bei „1 Indikator-Quellen sind noch nicht geladen“. Abnahme: „1 Indikator-Quelle ist …“ DE/EN
   mit Test.
-- [ ] Verlauf: mehrere Karten mit demselben Platzhalter-Titel, wenn Texte beim Speichern geleert wurden
+- [x] Verlauf: mehrere Karten mit demselben Platzhalter-Titel, wenn Texte beim Speichern geleert wurden
   (`BackgroundReportStore.sanitize`, `HistoryScreen.kt:190-195`). Noch nicht selbst nachgesehen. Abnahme: zwei
   `READ_FAILED`-Lücken im Verlauf sind unterscheidbar.
 - [x] **Urteil bei „nur Hinweise“ sagte „Keine Spuren · N Hinweise“**, das „bekannten“ fehlte (Ehrlichkeitsregel).
@@ -107,27 +107,27 @@ Erledigt in 0.3.14: R1 (1439445, IocSourceSelectionTest), R2 (88faf04 + c9a783f,
   belegen, dass GitHub den Wert annimmt („Quellen aktualisieren“ auf dem S21), und mit einem Mitschnitt prüfen.
 - [x] Info-Bildschirm zeigte für die mitgelieferte ISDi-Liste „keine Lizenz zur Weitergabe“; sie steht unter MIT
   (NOTICE). 60273dc, Test `noBundledSourceIsShownAsDeviceOnly` über den echten Katalog.
-- [ ] **Indikatoren werden ohne App-Update nie neuer** und die App zeigt kein Datum: „Quellen aktualisieren“ lädt nur
+- [x] **Indikatoren werden ohne App-Update nie neuer** und die App zeigt kein Datum: „Quellen aktualisieren“ lädt nur
   fehlende Listen, der Katalog steckt mit festen Pins in der APK (so gewollt, `IocStore.kt:117-133`). Wer die App
   nicht aktualisiert, prüft dauerhaft mit altem Stand. Abnahme: Start und Bericht zeigen das Datum des
   Indikator-Stands aus dem Release; ab 90 Tagen ein ruhiger Hinweis, ohne Netz und ohne Tipp; eine einmal erkannte
   neuere Version bleibt über den Neustart gespeichert und ein Netzfehler löscht sie nicht.
-- [ ] **Karte „Tiefenprüfung einrichten“ öffnet immer die Shizuku-Einrichtung** (`ResultScreen.kt:579`), auch bei
+- [x] **Karte „Tiefenprüfung einrichten“ öffnet immer die Shizuku-Einrichtung** (`ResultScreen.kt:579`), auch bei
   Lücken mit `GapFix.ROOT`, `RESTART_BUILTIN_ADB` und bei `READ_FAILED` (`Guidance.kt:65-72`). Abnahme: der Knopf
   löst die Abhilfe der eigenen Lücke aus, Test je `GapFix`.
-- [ ] **mDNS-Suche ohne Tipp ab Android 17**: `MainViewModel.refreshHardening` (Z. 210-212) ruft bei jedem Start und
+- [x] **mDNS-Suche ohne Tipp ab Android 17**: `MainViewModel.refreshHardening` (Z. 210-212) ruft bei jedem Start und
   jeder Rückkehr `AdbShell.discoverPort` auf, auch ohne Kopplung. Geht nur ins lokale WLAN, nicht ins Internet; ob
   wirklich Pakete gesendet werden, ist nicht gemessen. Abnahme: am Android-17-Gerät mitschneiden; wenn gesendet wird,
   Suche erst auf Tipp oder in LEGAL und Datenschutztext nennen.
-- [ ] **Installer-Name lässt sich fälschen** (`adb install -i` mit dem Namen eines Stores): der Hinweis „nicht aus
+- [x] **Installer-Name lässt sich fälschen** (`adb install -i` mit dem Namen eines Stores): der Hinweis „nicht aus
   einem App-Store“ entfällt. Nicht am Gerät geprüft. Abnahme: Installer zählt nur, wenn das Paket installiert und eine
   System-App ist; eine Installation über die Shell (`initiatingPackageName`) wird als eigener Hinweis gezeigt; Test
   mit gefälschtem Installer.
-- [ ] READMEs DE/EN nennen den DNS-Wächter nicht bei den Netzverbindungen. Abnahme: ein Satz in beiden, gleich wie
+- [x] READMEs DE/EN nennen den DNS-Wächter nicht bei den Netzverbindungen. Abnahme: ein Satz in beiden, gleich wie
   LEGAL.md.
-- [ ] Langsamer Server lässt „Verbinde …“ bis zu 60 s je Datei stehen (Lese-Timeout). Abnahme: Gesamtgrenze oder
+- [x] Langsamer Server lässt „Verbinde …“ bis zu 60 s je Datei stehen (Lese-Timeout). Abnahme: Gesamtgrenze oder
   kürzerer Timeout, gemessen gegen einen gedrosselten Testserver.
-- [ ] Verdacht: `EmojiCompat` könnte beim Start Schriftdaten nachladen. Abnahme: Mitschnitt beim ersten Start auf
+- [x] Verdacht: `EmojiCompat` könnte beim Start Schriftdaten nachladen. Abnahme: Mitschnitt beim ersten Start auf
   einem frischen Gerät; falls ja, abschalten.
 - Geprüft und in Ordnung (Nachbau der Ausdrücke außerhalb des Builds): `AppRelease` meldet kein Update bei
   Vorabversion, Entwurf, zwei Tags, fünfteiligen oder überlangen Nummern; kein Hänger bei 1 MiB Eingabe; die
@@ -151,7 +151,7 @@ Erledigt in 0.3.14: R1 (1439445, IocSourceSelectionTest), R2 (88faf04 + c9a783f,
   sind seit dem Test alle 46 aktuell).
 - [x] Erklärtext der Lücke sagt „weil einige Listen fehlen oder beschädigt sind“, auch wenn die Liste nur veraltet
   ist (`guide_gap_update_indicators_meaning`). Jetzt „fehlen, veraltet oder beschädigt sind“, DE und EN.
-- [ ] Widerspruch in einem Bericht: Lücke „Die Tiefenprüfung lief nicht: Das Debugging über WLAN ist aus“ und
+- [x] Widerspruch in einem Bericht: Lücke „Die Tiefenprüfung lief nicht: Das Debugging über WLAN ist aus“ und
   zugleich Hinweis „Debugging über WLAN“ (es war an). Ursache nicht untersucht; möglich ist, dass die eingebaute
   Verbindung nur den Port nicht fand. Abnahme: Ursache am Gerät klären; der Text sagt nur „aus“, wenn es aus ist.
 - Offen bleibt: Kopfzeile auf einem schmalen Handy, Mitschnitt des tatsächlich gesendeten Client-Namens.
@@ -161,7 +161,7 @@ Erledigt in 0.3.14: R1 (1439445, IocSourceSelectionTest), R2 (88faf04 + c9a783f,
   Robolectric bekam seine Android-15-Laufzeit nicht (10 Testklassen scheitern vor dem Start; Meldung nur im
   hochgeladenen Bericht, nicht im Log). b300505: CI nennt Robolectric einen Spiegel über `ROBOLECTRIC_REPO_URL`,
   SHA-512-Prüfung bleibt. Beleg: Datei vom Spiegel bytegleich zur früheren Kopie, Lauf 45523529144 grün (Versuch 2).
-- [ ] Derselbe 429 trifft auch Gradle-Abhängigkeiten im Schritt „Unsigned release build“ (erster Versuch rot, Neustart
+- [x] Derselbe 429 trifft auch Gradle-Abhängigkeiten im Schritt „Unsigned release build“ (erster Versuch rot, Neustart
   grün). Die Repositories des Builds bleiben wegen der Reproduzierbarkeit unverändert. Abnahme: fünf Läufe in Folge
   ohne Neustart grün, z. B. durch einen Abhängigkeits-Cache, der auch nach einem roten Lauf gespeichert wird.
 
@@ -239,6 +239,45 @@ Erledigt in 0.3.14: R1 (1439445, IocSourceSelectionTest), R2 (88faf04 + c9a783f,
 - [x] Honor-Store fehlte in `AppAnalyzer.STORES` (`com.hihonor.appmarket`, `com.honor.appmarket`): Store-Apps mit Rechten galten auf Honor-Handys als „außerhalb eines Stores installiert“. Gefunden in interplains/Zero-Breach-Toolkit#43 (gleicher Fehler im Desktop-Toolkit). Beleg: `honorStoreIsNotSideloading`, ScanIocEdgeCasesTest 13/13. Geht mit 0.3.15 raus.
 - [x] Quellen-Update aus Festland-China (erledigt 2026-11-12: `IocStore.withMirror`, DownloadMirrorTest 4/4; live alle 48 gepinnten Dateien über api.github.com geladen, 48/48 SHA-256 gleich; Grenze: ohne Anmeldung 60 API-Abrufe/Stunde je IP, also ein volles Ersatz-Update pro Stunde; nicht aus China selbst getestet): raw.githubusercontent.com dort nicht erreichbar (ZBT#43). Abnahme: Ausweich-URL über `api.github.com/repos/{repo}/contents/{path}?ref={commit}` mit `Accept: application/vnd.github.raw`, gleiche SHA-256-Prüfung; Unit-Test mit Fake-Fehler auf raw.
 
+## Runde 2026-11-28 – alle offenen Befunde vom 22., 25. und 28.11. behoben (455 Tests, Lint, Bildvergleich grün)
+Belege je Paket; die abgehakten Einträge stehen weiter unten bei ihrem Fundtag.
+- 82a1ad6 **Quellen laden**: Die Rückmeldung zählt nur wirklich geladene Dateien („46 Quellen bereit · alle schon
+  aktuell“ / „… · 1 neu geladen“), nennt den Grund eines Fehlers in der gewählten Sprache (keine Verbindung, GitHub
+  antwortet nicht, Speichern fehlgeschlagen, Prüfsumme passt nicht) statt immer „Keine Verbindung“, hat zwei Zeilen
+  Platz und rückt in der Ergebniskarte ins Bild. Eine tröpfelnde Übertragung endet nach 90 s (Timeouts 15 s/20 s).
+  Einzahl bei „1 Indikator-Quelle ist noch nicht geladen“. Tests UpdateFailureTest, ResultSourcesFeedbackTest.
+- e3c4bc3 **Ergebnis**: ResultScreenAllKindsTest rendert jede Fund-, Hinweis- und Lückenart in DE und EN und klappt
+  jede Karte auf (rund 60 Karten). Der Knopf „Tiefere Prüfung einrichten“ löst die Abhilfe der eigenen Lücke aus;
+  die Root-Lücke („Du musst nichts tun“) hat keinen Knopf mehr. Lückentext sagt „Die eingebaute Verbindung ist
+  getrennt“ statt „Debugging über WLAN ist aus“. Die Texte des Scan-Ablaufs liegen in `EngineTexts`, der
+  Abdeckungstest liest sie per Reflexion. Aufgeklappte Karten bleiben nach dem Scrollen offen.
+- bef7011 **Fremde Apps**: Browser, Teilen, Wählhilfe, Dateiauswahl und VPN-Freigabe laufen über `openExternal`; ohne
+  passende App kommt der Hinweis „Auf diesem Gerät gibt es keine App, die das öffnen kann.“ (OpenExternalTest). Die
+  Frage nach Benachrichtigungen kommt nicht mehr beim Start.
+- 8b51a7f **Installer über die Shell**: Ein Store-Name mit Auftraggeber `com.android.shell` gilt als Fremdinstallation
+  („Über USB-Debugging installiert, nennt aber einen App-Store als Quelle“). LookupTablesTest schickt jede echte
+  Quelle und Prüfung durch Titel-, Lizenz-, Namens- und Radar-Tabelle; ISDi hat jetzt einen Titel. Geleerte
+  Verlaufseinträge heißen nach ihrer Art und werden bei Gleichheit nummeriert.
+- b965127 **Kein Netz ohne Auftrag**: mDNS-Suche ab Android 17 nur noch bei gekoppelter tiefer Prüfung oder
+  installiertem Shizuku (LocalNetworkQueryTest). Der Emoji-Initialisierer ist aus dem Manifest entfernt (im
+  zusammengeführten Manifest geprüft). LEGAL 2.5, Datenschutztext und READMEs nennen die lokale mDNS-Anfrage, die
+  READMEs den DNS-Wächter.
+- 4e9bad6 **Alter der Listen**: `assets/iocs/as_of.txt` trägt das Datum des Pin-Stands; Start, Ergebnis und Textbericht
+  zeigen „Stand der Listen“, ab 91 Tagen kommt ein ruhiger Hinweis. Eine einmal erkannte neuere Version bleibt über
+  Neustart und Netzfehler erhalten (IndicatorAgeTest; ein Test hält das Datum mindestens so neu wie den
+  MalwareBazaar-Abruf).
+- e408cf3 **CI**: `scripts/ci-gradle.sh` wartet und wiederholt nur bei HTTP 429 des Paketservers.
+- Am Gerät gesehen (Galaxy A15, Build aus e408cf3 als Update über 0.3.18): Start ohne Benachrichtigungs-Dialog, „Stand
+  der Listen: 28.11.2026“ am Start und im Ergebnis, „46 Quellen bereit · alle schon aktuell“ ungekürzt, Basis-Scan
+  0 Funde · 9 Hinweise · 3 Lücken, Crash-Log leer.
+- [ ] Nur durch Tests belegt, am Gerät noch offen: Fehlergründe beim Laden (Flugmodus, falsche Prüfsumme), Hinweis
+  ohne Browser, Installation mit `adb install -i`, Hinweis nach 91 Tagen, gemerkte Version nach Neustart, mDNS auf
+  Android 17 (Mitschnitt), Emoji-Abruf (Mitschnitt). Abnahme: je ein Gerätebeleg.
+- [ ] CI-Wiederholung hat noch keinen echten 429 erlebt. Abnahme: ein Lauf, der wegen 429 wartet und dann grün wird.
+- [ ] Gefunden, nicht behoben: Bei abgestürzter Root-Shell bekommt die Lücke den Text der Root-Lücke („Du musst
+  nichts tun“), obwohl „Root erneut erlauben“ hilft (`ScanEngine`, `SHELL_DEAD` mit `GapFix.ROOT`). Abnahme: eigener
+  Anleitungstext mit Knopf „Root anfragen“, Test.
+
 ## Release 0.3.18 (2026-11-28) – „veraltet“ statt „beschädigt“, ehrliches Urteil, kein Gerätemodell an GitHub
 - [x] Veröffentlicht nach Belkis' OK: github.com/BEKO2210/spyhound/releases/tag/v0.3.18, Tag-Commit b6239fd.
   APK-SHA-256 4822ffd909b44e522c085fb1b384e539b15721f6f9c48cf0a0eefc0aa36e4c90, Signatur 2ae3bd1b… wie bisher, Rechte
@@ -255,14 +294,14 @@ Erledigt in 0.3.14: R1 (1439445, IocSourceSelectionTest), R2 (88faf04 + c9a783f,
   9 Hinweise“ passt auch hier in eine Zeile; Lücke „1 Indikator-Quelle ist veraltet …“, Erklärtext mit „veraltet“;
   „Quellen laden“ in der Karte zeigt den Namen der Liste im Knopf und danach „Alle 46 Quellen aktuell …“ darunter;
   „… fehlt. Aufklappen“ mit einem Punkt; Crash-Log leer. Der Knopf „Download-Seite öffnen“ wurde nicht getippt.
-- [ ] Rückmeldung zählt falsch: „Alle 46 Quellen aktuell – 16 neu geladen und geprüft“, obwohl nach dem Update nur
+- [x] Rückmeldung zählt falsch: „Alle 46 Quellen aktuell – 16 neu geladen und geprüft“, obwohl nach dem Update nur
   eine Liste neu geladen wurde; schon vorhandene, geprüfte Dateien zählen mit (`IocStore.update`, `ok++` vor dem
   Laden). Abnahme: die Zahl nennt nur wirklich geladene Dateien, Test.
-- [ ] Die Rückmeldezeile ist auf 1080 px abgeschnitten („… 16 neu geladen u…“), am Start wie in der Karte. Abnahme:
+- [x] Die Rückmeldezeile ist auf 1080 px abgeschnitten („… 16 neu geladen u…“), am Start wie in der Karte. Abnahme:
   ganzer Satz lesbar (kürzerer Text oder zwei Zeilen im festen Platz), Bildtest auf Handy-Breite.
-- [ ] In der Karte liegt die Rückmeldezeile unter der unteren Leiste, wenn der Knopf am Bildschirmrand steht (A15):
+- [x] In der Karte liegt die Rückmeldezeile unter der unteren Leiste, wenn der Knopf am Bildschirmrand steht (A15):
   sichtbar erst nach Scrollen. Abnahme: Karte scrollt die Zeile ins Bild, sobald sie erscheint.
-- [ ] Die Frage nach Benachrichtigungen kommt beim ersten Start vor der Einführung und nach „Nicht erlauben“ beim
+- [x] Die Frage nach Benachrichtigungen kommt beim ersten Start vor der Einführung und nach „Nicht erlauben“ beim
   nächsten Start noch einmal. Abnahme: erst fragen, wenn die Hintergrundprüfung eingeschaltet wird.
 
 ## Release 0.3.17 (2026-11-21) – Kurzfassung, Absturz-Fix, Update-Prüfer
@@ -621,6 +660,9 @@ Beleg Nachtrunde 1: 1186e7d, 114 Tests grün, Release-Build mit Prüfsummen grü
       Pflichtangaben) – plus: externe Links (Hilfe, GitHub Sponsors) öffnen nur auf Tipp den Browser.
 
 ## Genom (was wir gelernt haben – nie löschen, nur verfeinern)
+- Zahlen und Gründe als Daten weiterreichen, nie als fertigen Satz: Die Rückmeldung „16 neu geladen“ zählte falsch und
+  war nicht übersetzbar, weil der Speicher einen deutschen Satz baute und die Oberfläche darin nach „fehlgeschlagen“ suchte.
+- Ein Text darf nur behaupten, was die App an dieser Stelle weiß („Verbindung getrennt“, nicht „Debugging ist aus“).
 - Roter CI-Lauf: zuerst den hochgeladenen Bericht lesen, nicht das Log. Das Log zeigte nur „IOException“, der Bericht
   die Ursache (HTTP 429 von Maven Central). Erst mit der echten Meldung ändern, nie auf Verdacht neu starten.
 - Eine Zuordnungstabelle von Hand (Schlüssel → Ressource) braucht einen Test, der jeden erzeugbaren Schlüssel durch genau diese Tabelle schickt. Bis 0.3.16 stürzte das Ergebnis ab, sobald die Lücke „WLAN-Debugging aus“ erschien; der Test prüfte nur, dass die Texte in den XML-Dateien stehen. Gefunden erst auf einem zweiten Gerät (S21), nie auf dem Haupt-Testgerät: Gerätebreite findet, was Tests und ein einzelnes Gerät nicht zeigen (2026-11-21).
