@@ -602,4 +602,6 @@
     <string name="history_gap_bugreport_part">Ein Teil des Fehlerberichts fehlte – Details nicht gespeichert</string>
     <string name="history_lead_omitted">Hinweis – Details nicht gespeichert</string>
     <string name="info_repo_isdi">Cornell ISDi App-Liste (stopipv/isdi)</string>
+    <string name="lists_as_of">Stand der Listen: %1$s</string>
+    <string name="lists_stale">Die Listen sind über 90 Tage alt. Neuere Listen kommen mit einer neueren Spyhound-Version.</string>
 </resources>

@@ -33,4 +33,11 @@ object AppRelease {
 
     private fun numbers(version: String): List<Int>? =
         Regex("""^v?(\d{1,4}(?:\.\d{1,4}){1,3})""").find(version.trim())?.groupValues?.get(1)?.split('.')?.map { it.toInt() }
+
+    /**
+     * The newer version to show. A fresh answer decides; without one (no network, GitHub down) the version seen
+     * earlier stays, so a failed check does not hide a known update. Null once the installed version caught up.
+     */
+    fun remembered(fetched: String?, stored: String?, installed: String): String? =
+        (fetched ?: stored)?.takeIf { isNewer(it, installed) }
 }

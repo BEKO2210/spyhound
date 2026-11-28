@@ -602,4 +602,6 @@
     <string name="history_gap_bugreport_part">A part of the bug report was missing – details not saved</string>
     <string name="history_lead_omitted">Lead – details not saved</string>
     <string name="info_repo_isdi">Cornell ISDi app list (stopipv/isdi)</string>
+    <string name="lists_as_of">Lists as of %1$s</string>
+    <string name="lists_stale">The lists are more than 90 days old. Newer lists come with a newer Spyhound version.</string>
 </resources>

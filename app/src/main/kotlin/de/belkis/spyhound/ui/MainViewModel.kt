@@ -161,8 +161,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun reloadIocs() = viewModelScope.launch {
         val loaded = store.load()
-        _state.update { it.copy(iocs = loaded) }
+        // A newer version seen earlier is shown again after a restart; nothing is asked over the network here.
+        val known = AppRelease.remembered(null, storedUpdate(), BuildConfig.VERSION_NAME)
+        _state.update { it.copy(iocs = loaded, appUpdate = it.appUpdate ?: known) }
     }
+
+    private fun updatePrefs() = getApplication<Application>().getSharedPreferences("spyhound_update", android.content.Context.MODE_PRIVATE)
+    private fun storedUpdate(): String? = updatePrefs().getString(KEY_LATEST_VERSION, null)
 
     /** Called on cold start and from [MainActivity.onResume]. */
     fun onAppVisible() {
@@ -252,7 +257,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(updating = s(R.string.vm_connecting), updateOutcome = null) }
         val result = store.update { name -> _state.update { s -> s.copy(updating = name) } }
         val loaded = store.load()
-        val newer = store.latestAppVersion()?.takeIf { AppRelease.isNewer(it, BuildConfig.VERSION_NAME) }
+        val newer = AppRelease.remembered(store.latestAppVersion(), storedUpdate(), BuildConfig.VERSION_NAME)
+        updatePrefs().edit().putString(KEY_LATEST_VERSION, newer).apply()
         _state.update {
             it.copy(
                 iocs = loaded, updating = null, appUpdate = newer,
@@ -480,6 +486,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             indicatorCount = iocs.set.size,
             indicatorSources = iocs.status.available,
             indicatorSourcesMissing = iocs.status.unavailable,
+            indicatorsAsOf = iocs.status.asOf?.toString(),
             checks = checks,
             device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} " +
                 "(Patch ${Build.VERSION.SECURITY_PATCH})",
@@ -512,5 +519,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         Shizuku.removeBinderDeadListener(binderDeadListener)
         shell?.close()
         pendingShell?.close()
+    }
+
+    private companion object {
+        const val KEY_LATEST_VERSION = "latest_version"
     }
 }

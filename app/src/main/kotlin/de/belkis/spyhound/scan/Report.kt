@@ -99,6 +99,8 @@ data class Report(
     val oldestEvidence: Map<String, Long> = emptyMap(),
     /** When set, shown as report kind (e.g. Fehlerbericht-only run). */
     val title: String? = null,
+    /** ISO date of the pinned lists this check used, so a report says how old its knowledge was. */
+    val indicatorsAsOf: String? = null,
 ) {
     val findings get() = checks.flatMap { it.findings }
     val leads get() = checks.flatMap { it.leads }

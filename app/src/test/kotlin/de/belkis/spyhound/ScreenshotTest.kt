@@ -121,12 +121,13 @@ class ScreenshotTest(private val language: String, private val device: Device) {
                 Indicator("d$it.example", IocType.DOMAIN, Category.MERCENARY, "Demo", "demo")
             },
         )
-        return LoadedIocs(set, IocStatus(sources = 29, available = 29, missing = emptyList(), corrupt = emptyList()))
+        return LoadedIocs(set, IocStatus(sources = 29, available = 29, missing = emptyList(), corrupt = emptyList(), asOf = java.time.LocalDate.of(2026, 11, 28)))
     }
 
     @Test
     fun start() = shot("start", twoColumn = true) {
         StartScreen(
+            today = java.time.LocalDate.of(2026, 12, 1),
             state = UiState(iocs = iocs()),
             onScan = {}, onUpdateIndicators = {}, onRequestRoot = {}, onRequestSms = {}, onRequestFiles = {},
             onDnsToggle = {}, onWeeklyBackgroundToggle = {}, onPickBugreport = {}, onDismissBanner = {},
@@ -140,6 +141,7 @@ class ScreenshotTest(private val language: String, private val device: Device) {
         if (device != Device.PHONE) return
         shot("start_compact", twoColumn = true, qualifiers = "w360dp-h600dp-xhdpi") {
             StartScreen(
+                today = java.time.LocalDate.of(2026, 12, 1),
                 state = UiState(iocs = iocs()),
                 onScan = {}, onUpdateIndicators = {}, onRequestRoot = {}, onRequestSms = {}, onRequestFiles = {},
                 onDnsToggle = {}, onWeeklyBackgroundToggle = {}, onPickBugreport = {}, onDismissBanner = {},
@@ -155,6 +157,7 @@ class ScreenshotTest(private val language: String, private val device: Device) {
         // Tall enough to show the whole page: the card sits in the middle and no scroll position has to be guessed.
         shot("start_app_update", twoColumn = true, qualifiers = "w411dp-h2600dp-420dpi") {
             StartScreen(
+                today = java.time.LocalDate.of(2026, 12, 1),
                 state = UiState(iocs = iocs(), appUpdate = "0.3.18"),
                 onScan = {}, onUpdateIndicators = {}, onRequestRoot = {}, onRequestSms = {}, onRequestFiles = {},
                 onDnsToggle = {}, onWeeklyBackgroundToggle = {}, onPickBugreport = {}, onDismissBanner = {},
@@ -166,6 +169,7 @@ class ScreenshotTest(private val language: String, private val device: Device) {
     @Test
     fun startBottom() = shot("start_bottom", scrollToEnd = true, twoColumn = true) {
         StartScreen(
+            today = java.time.LocalDate.of(2026, 12, 1),
             state = UiState(iocs = iocs(), hardening = sampleHardening()),
             onScan = {}, onUpdateIndicators = {}, onRequestRoot = {}, onRequestSms = {}, onRequestFiles = {},
             onDnsToggle = {}, onWeeklyBackgroundToggle = {}, onPickBugreport = {}, onDismissBanner = {},
@@ -176,6 +180,7 @@ class ScreenshotTest(private val language: String, private val device: Device) {
     @Test
     fun startLower() = shot("start_lower", scrollToEnd = true, twoColumn = true) {
         StartScreen(
+            today = java.time.LocalDate.of(2026, 12, 1),
             state = UiState(iocs = iocs()),
             onScan = {}, onUpdateIndicators = {}, onRequestRoot = {}, onRequestSms = {}, onRequestFiles = {},
             onDnsToggle = {}, onWeeklyBackgroundToggle = {}, onPickBugreport = {}, onDismissBanner = {},

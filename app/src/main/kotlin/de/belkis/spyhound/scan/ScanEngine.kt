@@ -137,6 +137,7 @@ class ScanEngine(
             indicatorCount = set.size,
             indicatorSources = iocs.status.available,
             indicatorSourcesMissing = iocs.status.unavailable,
+            indicatorsAsOf = iocs.status.asOf?.toString(),
             checks = checks,
             device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (Patch ${Build.VERSION.SECURITY_PATCH})",
             oldestEvidence = oldestEvidence,

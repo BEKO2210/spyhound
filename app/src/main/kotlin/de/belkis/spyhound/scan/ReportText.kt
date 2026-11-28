@@ -18,6 +18,7 @@ object ReportText {
         appendLine("Prüftiefe: ${levelName(r.access)}")
         appendLine("Indikatoren: ${r.indicatorCount} aus ${r.indicatorSources} Quellen" +
             if (r.indicatorSourcesMissing > 0) " (${r.indicatorSourcesMissing} fehlen)" else "")
+        r.indicatorsAsOf?.let { appendLine("Stand der Listen: $it") }
         appendTimeRange(r, Locale.GERMAN)
         appendLine()
         appendLine("ERGEBNIS: ${verdictText(r.verdict)}")
@@ -56,6 +57,7 @@ object ReportText {
         appendLine("Check depth: ${levelName(r.access, TextsEn)}")
         appendLine("Indicators: ${r.indicatorCount} from ${r.indicatorSources} sources" +
             if (r.indicatorSourcesMissing > 0) " (${r.indicatorSourcesMissing} missing)" else "")
+        r.indicatorsAsOf?.let { appendLine("Lists as of: $it") }
         appendTimeRange(r, Locale.ENGLISH)
         appendLine()
         appendLine("RESULT: ${verdictText(r.verdict, TextsEn)}")

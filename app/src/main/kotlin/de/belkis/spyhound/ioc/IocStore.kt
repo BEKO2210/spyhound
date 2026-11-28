@@ -20,6 +20,8 @@ data class IocStatus(
     val missing: List<FeedSource>,
     val corrupt: List<FeedSource>,
     val outdated: List<FeedSource> = emptyList(),
+    /** Day the pinned lists were last brought up to date for this app version; null if the asset is unreadable. */
+    val asOf: java.time.LocalDate? = null,
     /** The catalog feeds that were read and verified, so the start screen only names sources that are really in use. */
     val active: List<FeedSource> = emptyList(),
 ) {
@@ -114,6 +116,9 @@ class IocStore(private val context: Context) {
                 missing = catalog.missing,
                 corrupt = corrupt,
                 outdated = catalog.outdated,
+                asOf = IndicatorAge.parse(
+                    runCatching { context.assets.open("iocs/${IndicatorAge.ASSET}").bufferedReader().use { it.readText() } }.getOrNull(),
+                ),
                 active = catalog.active,
             ),
         )

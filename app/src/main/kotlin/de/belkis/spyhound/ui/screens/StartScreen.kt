@@ -141,6 +141,8 @@ fun StartScreen(
     onOpenDownloadPage: () -> Unit = {},
     appVersion: String = "",
     radarModifier: Modifier = Modifier,
+    /** Injected so screenshots do not change the day the lists turn 90 days old. */
+    today: java.time.LocalDate = java.time.LocalDate.now(),
 ) {
     var showBugreportSteps by remember { mutableStateOf(false) }
     val scroll = rememberScrollState()
@@ -380,6 +382,21 @@ fun StartScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = SpyColors.IvoryMuted,
                     )
+                    loaded.status.asOf?.let { asOf ->
+                        val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+                        Text(
+                            stringResource(R.string.lists_as_of, formatListDate(asOf.toString(), locale).orEmpty()),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = SpyColors.IvoryMuted,
+                        )
+                        if (de.belkis.spyhound.ioc.IndicatorAge.isStale(asOf, today)) {
+                            Text(
+                                stringResource(R.string.lists_stale),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = SpyColors.Amber,
+                            )
+                        }
+                    }
                     if (loaded.status.missing.isNotEmpty()) {
                         Text(
                             pluralStringResource(R.plurals.sources_missing, loaded.status.missing.size, loaded.status.missing.size),

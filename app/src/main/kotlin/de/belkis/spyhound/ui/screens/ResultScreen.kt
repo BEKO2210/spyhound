@@ -276,11 +276,15 @@ private fun ResultSummary(
         val range = remember(report.oldestEvidence, report.finishedAt, locale) {
             TimeRange.evaluate(report.oldestEvidence, report.finishedAt, locale)
         }
-        if (range.hasEvidence) {
+        val listsAsOf = remember(report.indicatorsAsOf, locale) { formatListDate(report.indicatorsAsOf, locale) }
+        if (range.hasEvidence || listsAsOf != null) {
             SpySurface(Modifier.fillMaxWidth().padding(top = 8.dp), raised = true) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(stringResource(R.string.result_time_range).uppercase(), style = SpyTypographyExtras.sectionLabel)
                     range.sources.forEach { Text(it.text, style = MaterialTheme.typography.bodySmall, color = SpyColors.IvoryMuted) }
+                    listsAsOf?.let {
+                        Text(stringResource(R.string.lists_as_of, it), style = MaterialTheme.typography.bodySmall, color = SpyColors.IvoryMuted)
+                    }
                     if (range.warning) Text(stringResource(R.string.result_time_range_warning), style = MaterialTheme.typography.bodySmall, color = SpyColors.Amber)
                 }
             }
@@ -618,3 +622,9 @@ private fun performGuidanceAction(
         }
     }
 }
+
+/** "28.11.2026" / "Nov 28, 2026" from the ISO date of the pinned lists; null when there is none or it is unreadable. */
+internal fun formatListDate(iso: String?, locale: java.util.Locale): String? =
+    de.belkis.spyhound.ioc.IndicatorAge.parse(iso)?.format(
+        java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(locale),
+    )
