@@ -172,6 +172,11 @@ scripts/verify-reproducible.sh v<version> spyhound-<version>.apk   # meldet REPR
   `api.github.com` nach der neuesten Spyhound-Versionsnummer und zeigt einen Hinweis, wenn deine älter ist; die App
   lädt oder installiert kein Update selbst. Diese Verbindungen zu `raw.githubusercontent.com` und `api.github.com`
   (GitHub, USA) übertragen deine IP-Adresse.
+- **Der optionale DNS-Wächter** ist ein lokaler Filter auf dem Handy, kein VPN-Server: Er gleicht DNS-Anfragen mit den
+  Listen ab und reicht sie unverändert an den DNS-Server deines Netzes weiter. Er läuft nur, solange du ihn
+  eingeschaltet hast.
+- **Die tiefe Prüfung** spricht nur mit dem eigenen Handy. Um den Debugging-Dienst zu finden, fragt sie im lokalen WLAN
+  nach (mDNS); diese Anfrage geht nie ins Internet.
 - Ergebnisse bleiben auf deinem Gerät, bis du sie teilst.
 
 Impressum, Datenschutzerklärung und Haftungsausschluss: [docs/LEGAL.md](docs/LEGAL.md) (auch in der App unter

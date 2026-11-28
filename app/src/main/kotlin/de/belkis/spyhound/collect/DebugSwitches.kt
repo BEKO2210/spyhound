@@ -23,6 +23,14 @@ object DebugSwitches {
         else -> false
     }
 
+    /**
+     * Whether the app may look for the phone's own debugging service in the local network (mDNS) without a tap.
+     * Only where the setting cannot be trusted, and only for people who set up a deep check: they turned wireless
+     * debugging on themselves. Everyone else gets "unknown" instead of a network query they did not ask for.
+     */
+    fun mayAskLocalNetwork(sdk: Int, builtinPaired: Boolean, shizukuInstalled: Boolean): Boolean =
+        sdk >= UNRELIABLE_FROM_SDK && (builtinPaired || shizukuInstalled)
+
     /** The real value through the deep-check shell, which Android does not mislead. "null" means never set, so off. */
     fun fromShell(shell: Shell?, key: String): Boolean? =
         when (shell?.read("settings get global $key", 4096, 10)?.trim()) {

@@ -95,5 +95,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="dns_monitoring" />
         </service>
+        <!-- The emoji library would ask the system's font provider for a font at every start; on phones with Google
+             services that request can go to the network. The app shows no emoji, so the request is removed. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove" />
+        </provider>
     </application>
 </manifest>

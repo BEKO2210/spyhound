@@ -165,6 +165,10 @@ scripts/verify-reproducible.sh v<version> spyhound-<version>.apk   # prints REPR
   files are loaded through `api.github.com`. The same tap asks `api.github.com` for the newest Spyhound
   version number and shows a note if yours is older; the app never downloads or installs an update itself. These
   connections to `raw.githubusercontent.com` and `api.github.com` (GitHub, USA) transmit your IP address.
+- **The optional DNS guard** is a local filter on the phone, not a VPN server: it compares DNS lookups with the lists
+  and passes them on unchanged to the DNS server of your network. It runs only while you have switched it on.
+- **The deep check** talks to its own phone only. To find the debugging service it asks on the local Wi-Fi (mDNS);
+  that query never goes to the internet.
 - Results stay on your device until you share them.
 
 Legal notice, privacy policy and disclaimer: [docs/LEGAL.md](docs/LEGAL.md) (German version authoritative; also in the

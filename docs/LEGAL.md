@@ -1,6 +1,6 @@
 # Rechtliches / Legal
 
-Stand / Date: 2026-11-21
+Stand / Date: 2026-11-28
 
 Die deutsche Fassung ist maßgeblich. Die englische Fassung ist eine Übersetzung.
 The German version is authoritative. The English version is a translation.
@@ -99,7 +99,10 @@ VPN-Symbol.
 
 Für die tiefe Prüfung ohne PC kann sich Spyhound über das Android-WLAN-Debugging mit dem eigenen Gerät verbinden. Die
 Verbindung läuft ausschließlich über die lokale Adresse 127.0.0.1 und verlässt das Gerät nicht. Den Kopplungscode gibst
-Du selbst in eine Benachrichtigung ein. Das dafür erzeugte Schlüsselpaar liegt nur im App-Speicher. Solange
+Du selbst in eine Benachrichtigung ein. Das dafür erzeugte Schlüsselpaar liegt nur im App-Speicher. Um den Anschluss
+dieses Dienstes zu finden, fragt Spyhound über den Android-Netzwerkdienst (mDNS) im lokalen WLAN nach dem
+Debugging-Dienst des eigenen Telefons: während der Einrichtung und, wenn die tiefe Prüfung oder Shizuku eingerichtet
+ist, beim Öffnen der App. Diese Anfrage bleibt im lokalen Netz und geht nicht ins Internet. Solange
 WLAN-Debugging eingeschaltet ist, erlaubt Android bereits gekoppelten Geräten im selben WLAN eine Verbindung; schalte es
 nach der Prüfung wieder aus (die Karte „Handy absichern“ erinnert daran).
 
@@ -271,7 +274,10 @@ then does not leave the device. While the DNS guard runs, Android shows a persis
 
 For the deep check without a PC, Spyhound can connect to its own device through Android's wireless debugging. The
 connection uses only the local address 127.0.0.1 and does not leave the device. You enter the pairing code yourself in
-a notification. The key pair created for it is kept only in the app's storage. While wireless debugging is on, Android
+a notification. The key pair created for it is kept only in the app's storage. To find the port of this service,
+Spyhound asks through Android's network service discovery (mDNS) on the local Wi-Fi for the debugging service of its
+own phone: during setup and, once the deep check or Shizuku is set up, when the app is opened. This query stays in the
+local network and does not go to the internet. While wireless debugging is on, Android
 lets already paired devices on the same Wi-Fi connect; turn it off after the check (the "Secure your phone" card reminds
 you).
 

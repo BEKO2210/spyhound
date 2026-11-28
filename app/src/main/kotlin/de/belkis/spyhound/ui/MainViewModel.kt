@@ -211,9 +211,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val items = withContext(Dispatchers.IO) {
                 // Android 17 hides wireless debugging from apps; this phone's own mDNS service proves it is on.
+                val mayAsk = DebugSwitches.mayAskLocalNetwork(
+                    Build.VERSION.SDK_INT,
+                    builtinPaired = ShellPreferences.wasBuiltinAdbPaired(ctx),
+                    shizukuInstalled = isShizukuInstalled(ctx.packageManager),
+                )
                 val seen = BuiltinAdb.wirelessDebuggingOn(ctx) ||
-                    (Build.VERSION.SDK_INT >= DebugSwitches.UNRELIABLE_FROM_SDK &&
-                        AdbShell.discoverPort(ctx, AdbMdns.SERVICE_TYPE_TLS_CONNECT, 1_500L) != null)
+                    (mayAsk && AdbShell.discoverPort(ctx, AdbMdns.SERVICE_TYPE_TLS_CONNECT, 1_500L) != null)
                 evaluateHardening(HardeningCollector(ctx).collect(shell, seen), LocalDate.now())
             }
             _state.update { it.copy(hardening = items) }
