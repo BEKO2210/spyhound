@@ -38,10 +38,10 @@ Saat für danach (wird zum Punkt mit Abnahme, sobald es dran ist):
 - Weitere Sprachen nach Bedarf der Nutzer (Rückmeldungen aus dem Feldtest).
 - Rückmeldungen aus Issues und Fehlerberichten werden Roadmap-Punkte, nicht Liste im Kopf.
 
-## Kompass (aktuelle Schwerpunkte, neu geordnet 2026-11-22 nach der Prüfrunde zu 0.3.17)
+## Kompass (aktuelle Schwerpunkte, neu geordnet 2026-11-28 nach Release 0.3.18)
 1. **Weg zu 1.0** – Gerätebreite läuft (S21 Ultra, Tab A8 neu; TABWEE W90 offen), TalkBack-Durchgang, Feldtest mit 3 Personen; F-Droid erst ab 2027-02-01 wieder einreichen (3-Monats-Regel).
-2. **Funde vom 22.11. abarbeiten** – zuerst die zwei, die echte Nutzer treffen: deutscher Fehlertext im englischen UI und `startActivity` ohne Absicherung; dann der Test, der jede Ergebnis-Art rendert. Vom 21.11. bleiben Wearable-Abnahme auf dem S21 und der Update-Hinweis am echten Gerät.
-3. **Virenschutz-Quellen** – MalwareBazaar 10.095 Hashes (Abruf 2026-11-21); nächstes Wochen-Update ab 2026-11-28. Positivliste wächst mit jedem Gerät.
+2. **0.3.18 am Gerät abnehmen, dann Funde vom 22.11.** – zuerst die Abnahme von 0.3.18 und des Update-Hinweises auf einem 0.3.17-Gerät; danach deutscher Fehlertext im englischen UI, `startActivity` ohne Absicherung, der Test, der jede Ergebnis-Art rendert, und das Datum des Indikator-Stands.
+3. **Virenschutz-Quellen** – MalwareBazaar 10.152 Hashes (Abruf 2026-11-28); nächstes Wochen-Update ab 2026-12-05. Positivliste wächst mit jedem Gerät.
 4. **Rückmeldungen** – Issue #3: Damadori hält Format v1 für ausreichend (2026-11-20); Antwort/Schließen nach Belkis' OK.
 
 ## Audit 0.3.13 (2026-11-05) – offene Punkte mit Abnahmekriterium
@@ -238,6 +238,22 @@ Erledigt in 0.3.14: R1 (1439445, IocSourceSelectionTest), R2 (88faf04 + c9a783f,
 ## Funde 2026-11-11
 - [x] Honor-Store fehlte in `AppAnalyzer.STORES` (`com.hihonor.appmarket`, `com.honor.appmarket`): Store-Apps mit Rechten galten auf Honor-Handys als „außerhalb eines Stores installiert“. Gefunden in interplains/Zero-Breach-Toolkit#43 (gleicher Fehler im Desktop-Toolkit). Beleg: `honorStoreIsNotSideloading`, ScanIocEdgeCasesTest 13/13. Geht mit 0.3.15 raus.
 - [x] Quellen-Update aus Festland-China (erledigt 2026-11-12: `IocStore.withMirror`, DownloadMirrorTest 4/4; live alle 48 gepinnten Dateien über api.github.com geladen, 48/48 SHA-256 gleich; Grenze: ohne Anmeldung 60 API-Abrufe/Stunde je IP, also ein volles Ersatz-Update pro Stunde; nicht aus China selbst getestet): raw.githubusercontent.com dort nicht erreichbar (ZBT#43). Abnahme: Ausweich-URL über `api.github.com/repos/{repo}/contents/{path}?ref={commit}` mit `Accept: application/vnd.github.raw`, gleiche SHA-256-Prüfung; Unit-Test mit Fake-Fehler auf raw.
+
+## Release 0.3.18 (2026-11-28) – „veraltet“ statt „beschädigt“, ehrliches Urteil, kein Gerätemodell an GitHub
+- [x] Veröffentlicht nach Belkis' OK: github.com/BEKO2210/spyhound/releases/tag/v0.3.18, Tag-Commit b6239fd.
+  APK-SHA-256 4822ffd909b44e522c085fb1b384e539b15721f6f9c48cf0a0eefc0aa36e4c90, Signatur 2ae3bd1b… wie bisher, Rechte
+  gleich 0.3.17. `verify-reproducible.sh`: REPRODUCIBLE, 472 Dateien gleich. Download geprüft (`sha256sum -c` OK),
+  `releases/latest` zeigt v0.3.18. 427 Tests, Lint, Bildvergleich grün; CI-Lauf 46162270142 grün im ersten Versuch.
+- [x] MalwareBazaar-Wochen-Update: 10.152 Hashes (+57, 0 entfernt, 0 Positivlisten-Treffer), c87a76f; Pin 945c831,
+  gepinnte Datei online geladen, SHA-256 a74f6de0… gleich. Prüfumfang 10.285 Fingerabdrücke, 150 Familien. Nächster
+  Abruf frühestens 2026-12-05.
+- [x] `check-pins.py`: StevenBlack-Liste auf Stand 2026-11-24 (af09103, +241 Zeilen), danach „0 outdated“.
+- [ ] Abnahme am Gerät steht aus: Beim Release war das S21 nicht erreichbar, das Tab S9 Ultra von einer anderen
+  Arbeit belegt. Der Stand 68b3db6 war am 2026-11-25 auf dem S21 abgenommen; neu seither und nur durch Tests belegt:
+  Rückmeldung in der Ergebniskarte, Erklärtext, Pins. Abnahme: 0.3.18 als Update installieren, Basis-Scan zeigt
+  „1 Indikator-Quelle ist veraltet …“, „Quellen laden“ zeigt Fortschritt und Ergebnis in der Karte, Crash-Log leer.
+- [ ] Jetzt prüfbar: Ein Gerät mit 0.3.17 zeigt nach „Quellen aktualisieren“ den Hinweis „Spyhound 0.3.18 ist da“.
+  Abnahme: Hinweis und Knopf zur Download-Seite am echten Gerät gesehen.
 
 ## Release 0.3.17 (2026-11-21) – Kurzfassung, Absturz-Fix, Update-Prüfer
 - [x] Kurzfassung beim Teilen (332e977), „weniger als 1 Stunde“ (0ca80ea), Absturz der Lücke „WLAN-Debugging aus“
