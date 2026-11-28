@@ -248,12 +248,22 @@ Erledigt in 0.3.14: R1 (1439445, IocSourceSelectionTest), R2 (88faf04 + c9a783f,
   gepinnte Datei online geladen, SHA-256 a74f6de0… gleich. Prüfumfang 10.285 Fingerabdrücke, 150 Familien. Nächster
   Abruf frühestens 2026-12-05.
 - [x] `check-pins.py`: StevenBlack-Liste auf Stand 2026-11-24 (af09103, +241 Zeilen), danach „0 outdated“.
-- [ ] Abnahme am Gerät steht aus: Beim Release war das S21 nicht erreichbar, das Tab S9 Ultra von einer anderen
-  Arbeit belegt. Der Stand 68b3db6 war am 2026-11-25 auf dem S21 abgenommen; neu seither und nur durch Tests belegt:
-  Rückmeldung in der Ergebniskarte, Erklärtext, Pins. Abnahme: 0.3.18 als Update installieren, Basis-Scan zeigt
-  „1 Indikator-Quelle ist veraltet …“, „Quellen laden“ zeigt Fortschritt und Ergebnis in der Karte, Crash-Log leer.
-- [ ] Jetzt prüfbar: Ein Gerät mit 0.3.17 zeigt nach „Quellen aktualisieren“ den Hinweis „Spyhound 0.3.18 ist da“.
-  Abnahme: Hinweis und Knopf zur Download-Seite am echten Gerät gesehen.
+- [x] Abnahme am Gerät, 2026-11-28 nach der Veröffentlichung, Galaxy A15 (SM-A156B, Android 16, 1080 px breit) mit
+  den veröffentlichten APKs: 0.3.17 neu installiert, „Weitere Quellen laden“ → 46/46 und der Hinweis **„Spyhound
+  0.3.18 ist da. Du hast 0.3.17.“** mit Knopf „Download-Seite öffnen“ (erstes Mal am echten Gerät, Bild). 0.3.18 als
+  Update darüber: Start zeigt 45/46, Basis-Scan 0 Funde · 9 Hinweise · 4 Lücken, Kopfzeile „Keine bekannten Spuren ·
+  9 Hinweise“ passt auch hier in eine Zeile; Lücke „1 Indikator-Quelle ist veraltet …“, Erklärtext mit „veraltet“;
+  „Quellen laden“ in der Karte zeigt den Namen der Liste im Knopf und danach „Alle 46 Quellen aktuell …“ darunter;
+  „… fehlt. Aufklappen“ mit einem Punkt; Crash-Log leer. Der Knopf „Download-Seite öffnen“ wurde nicht getippt.
+- [ ] Rückmeldung zählt falsch: „Alle 46 Quellen aktuell – 16 neu geladen und geprüft“, obwohl nach dem Update nur
+  eine Liste neu geladen wurde; schon vorhandene, geprüfte Dateien zählen mit (`IocStore.update`, `ok++` vor dem
+  Laden). Abnahme: die Zahl nennt nur wirklich geladene Dateien, Test.
+- [ ] Die Rückmeldezeile ist auf 1080 px abgeschnitten („… 16 neu geladen u…“), am Start wie in der Karte. Abnahme:
+  ganzer Satz lesbar (kürzerer Text oder zwei Zeilen im festen Platz), Bildtest auf Handy-Breite.
+- [ ] In der Karte liegt die Rückmeldezeile unter der unteren Leiste, wenn der Knopf am Bildschirmrand steht (A15):
+  sichtbar erst nach Scrollen. Abnahme: Karte scrollt die Zeile ins Bild, sobald sie erscheint.
+- [ ] Die Frage nach Benachrichtigungen kommt beim ersten Start vor der Einführung und nach „Nicht erlauben“ beim
+  nächsten Start noch einmal. Abnahme: erst fragen, wenn die Hintergrundprüfung eingeschaltet wird.
 
 ## Release 0.3.17 (2026-11-21) – Kurzfassung, Absturz-Fix, Update-Prüfer
 - [x] Kurzfassung beim Teilen (332e977), „weniger als 1 Stunde“ (0ca80ea), Absturz der Lücke „WLAN-Debugging aus“
