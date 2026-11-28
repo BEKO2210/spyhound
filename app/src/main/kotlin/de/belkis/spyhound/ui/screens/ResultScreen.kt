@@ -42,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -388,6 +389,8 @@ private sealed interface ResultEntry {
         val guidance: Guidance,
         val source: String? = null,
         val actionTarget: String? = null,
+        /** The gap's own remedy, so "set up deep check" opens what this gap needs. */
+        val gapFix: GapFix? = null,
     ) : ResultEntry
 }
 
@@ -477,11 +480,12 @@ private fun Lead.entry(): ResultEntry.Card {
     return ResultEntry.Card(check, headline, pkg, detail, guidanceFor(this), actionTarget = where)
 }
 
-private fun Gap.entry() = ResultEntry.Card(check, detail, null, null, guidanceFor(this))
+private fun Gap.entry() = ResultEntry.Card(check, detail, null, null, guidanceFor(this), gapFix = fix)
 
 @Composable
 private fun GuidanceCard(entry: ResultEntry.Card, onGapFix: (GapFix) -> Unit, onHelp: () -> Unit, modifier: Modifier) {
-    var open by remember(entry) { mutableStateOf(false) }
+    // Saveable, so a card the user opened is still open after it scrolled out of view and back.
+    var open by rememberSaveable(entry) { mutableStateOf(false) }
     val reduced = rememberReducedMotion()
     val context = LocalContext.current
     val meaning = stringResource(guidanceStringId(entry.guidance.meaningKey))
@@ -600,7 +604,7 @@ private fun performGuidanceAction(
         GuidanceAction.SETTINGS_UNKNOWN_SOURCES -> startSettingsSafely(context, Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES))
         GuidanceAction.PERMISSION_SMS -> onGapFix(GapFix.PERMISSION_SMS)
         GuidanceAction.PERMISSION_FILES -> onGapFix(GapFix.PERMISSION_FILES)
-        GuidanceAction.SETUP_DEEP_CHECK -> onGapFix(GapFix.SHIZUKU)
+        GuidanceAction.SETUP_DEEP_CHECK -> onGapFix(entry.gapFix?.takeIf { it != GapFix.NONE } ?: GapFix.SHIZUKU)
         GuidanceAction.UPDATE_INDICATORS -> onGapFix(GapFix.UPDATE_INDICATORS)
         GuidanceAction.GET_HELP -> {
             val target = if (entry.guidance.meaningKey.contains("stalkerware")) {

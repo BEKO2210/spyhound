@@ -93,7 +93,7 @@ class GuidanceTest {
             GapFix.PERMISSION_SMS to GuidanceAction.PERMISSION_SMS,
             GapFix.PERMISSION_FILES to GuidanceAction.PERMISSION_FILES,
             GapFix.SHIZUKU to GuidanceAction.SETUP_DEEP_CHECK,
-            GapFix.ROOT to GuidanceAction.SETUP_DEEP_CHECK,
+            GapFix.ROOT to null, // its text says there is nothing to do
             GapFix.RESTART_BUILTIN_ADB to GuidanceAction.SETUP_DEEP_CHECK,
             GapFix.UPDATE_INDICATORS to GuidanceAction.UPDATE_INDICATORS,
         )

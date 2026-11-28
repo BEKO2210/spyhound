@@ -57,19 +57,19 @@ class ScanEngine(
         }
 
         tracker.replaceSector(RadarSector.APPS, emptyList())
-        emit("Apps", "Installierte Apps werden gelesen …", 0f, RadarSector.APPS)
+        emit(EngineTexts.APPS, EngineTexts.APPS_READING, 0f, RadarSector.APPS)
         val apps = AppCollector(context).collect { done, total, label ->
             tracker.appendClean(RadarSector.APPS)
-            emit("Apps", label, 0.45f * done / total.coerceAtLeast(1), RadarSector.APPS)
+            emit(EngineTexts.APPS, label, 0.45f * done / total.coerceAtLeast(1), RadarSector.APPS)
         }
         val appCheck = AppAnalyzer.analyze(apps, set, ownPackage)
         TimeRange.oldestAppInstall(apps, initialSdk())?.let { oldestEvidence[TimeRange.APPS] = it }
         checks += appCheck
         tracker.replaceSector(RadarSector.APPS, RadarMath.appStatuses(apps, appCheck, ownPackage))
-        emit("Apps", "${appCheck.examined} Apps ausgewertet", 0.45f, RadarSector.APPS)
+        emit(EngineTexts.APPS, EngineTexts.appsDone(appCheck.examined), 0.45f, RadarSector.APPS)
         coroutineContext.ensureActive()
 
-        emit("Gerät", "Einstellungen und Systemeigenschaften …", 0.46f, RadarSector.DEVICE)
+        emit(EngineTexts.DEVICE, EngineTexts.DEVICE_READING, 0.46f, RadarSector.DEVICE)
         var device = DeviceCollector(context).collect(apps)
         shell?.read("getprop", 4 shl 20, 30)?.let { full ->
             device = device.copy(props = device.props + DeviceCollector.parseGetprop(full))
@@ -83,9 +83,9 @@ class ScanEngine(
         val deviceCheck = DeviceAnalyzer.analyze(device, set, shellExpected = level == AccessLevel.SHELL)
         checks += deviceCheck
         tracker.replaceSector(RadarSector.DEVICE, RadarMath.statusesFromCheck(deviceCheck))
-        emit("Gerät", "Gerät ausgewertet", 0.48f, RadarSector.DEVICE)
+        emit(EngineTexts.DEVICE, EngineTexts.DEVICE_DONE, 0.48f, RadarSector.DEVICE)
 
-        emit("SMS", "Links in Nachrichten …", 0.5f, RadarSector.SMS)
+        emit(EngineTexts.SMS, EngineTexts.SMS_READING, 0.5f, RadarSector.SMS)
         val messages = SmsCollector(context).collect()
         messages?.mapNotNull { it.date }?.filter { it > 0L }?.minOrNull()?.let { oldestEvidence[TimeRange.SMS] = it }
         val smsCheck = MessageAnalyzer.analyze(messages, set)
@@ -95,7 +95,7 @@ class ScanEngine(
         } else {
             tracker.replaceSector(RadarSector.SMS, emptyList())
         }
-        emit("SMS", if (messages == null) "SMS nicht lesbar" else "${smsCheck.examined} Nachrichten", 0.52f, RadarSector.SMS)
+        emit(EngineTexts.SMS, if (messages == null) EngineTexts.SMS_UNREADABLE else EngineTexts.smsDone(smsCheck.examined), 0.52f, RadarSector.SMS)
         coroutineContext.ensureActive()
 
         // A shell can be connected but dead (Shizuku restarted, stale service): then every
@@ -109,28 +109,27 @@ class ScanEngine(
             checks += shellChecks(shell, apps.map { it.packageName }.toSet(), tracker, ::emit, oldestEvidence)
         } else if (shell != null) {
             checks += storageCheck(tracker, ::emit, oldestEvidence)
-            checks += CheckResult("Tiefenprüfung").apply {
+            checks += CheckResult(EngineTexts.DEEP_CHECK).apply {
                 if (shell.isBuiltinAdb) gap(BUILTIN_ADB_RESTART, GapFix.RESTART_BUILTIN_ADB)
                 else gap(SHELL_DEAD, if (shell.level == AccessLevel.ROOT) GapFix.ROOT else GapFix.SHIZUKU)
             }
         } else {
             checks += storageCheck(tracker, ::emit, oldestEvidence)
-            checks += CheckResult("Tiefenprüfung").apply {
+            checks += CheckResult(EngineTexts.DEEP_CHECK).apply {
                 if (builtinAdbPaired) gap(BUILTIN_ADB_RESTART, GapFix.RESTART_BUILTIN_ADB)
                 else if (!builtinAdbKeyAvailable) gap(BUILTIN_ADB_NO_KEYSTORE, GapFix.SHIZUKU)
                 else gap(
-                    "Laufende Prozesse, Systemprotokolle (logcat, dumpsys), gelöschte Apps und Dateien außerhalb des " +
-                        "gemeinsamen Speichers wurden nicht geprüft. Dafür braucht es Shizuku (ohne Root) oder Root.",
+                    EngineTexts.DEEP_NOT_CHECKED,
                     GapFix.SHIZUKU,
                 )
             }
-            emit("Tiefenprüfung", "Nur mit Shizuku oder Root", 0.88f, RadarSector.DEEP)
+            emit(EngineTexts.DEEP_CHECK, EngineTexts.DEEP_NEEDS_ACCESS, 0.88f, RadarSector.DEEP)
         }
-        val gapsForIocs = CheckResult("Indikatoren")
+        val gapsForIocs = CheckResult(EngineTexts.INDICATORS)
         indicatorSourceGaps(iocs.status).forEach { gap -> gapsForIocs.gap(gap.detail, gap.fix, gap.kind) }
         if (gapsForIocs.gaps.isNotEmpty()) checks += gapsForIocs
 
-        emit("Fertig", "", 1f, RadarSector.DEEP)
+        emit(EngineTexts.DONE, "", 1f, RadarSector.DEEP)
         Report(
             startedAt = started,
             finishedAt = System.currentTimeMillis(),
@@ -158,28 +157,28 @@ class ScanEngine(
         val storage = StorageCollector()
         if (!StorageCollector.hasAccess(context)) {
             tracker.replaceSector(RadarSector.FILES, emptyList())
-            emit("Dateien", "Keine Berechtigung", 0.55f, RadarSector.FILES)
+            emit(EngineTexts.FILES, EngineTexts.FILES_NO_PERMISSION, 0.55f, RadarSector.FILES)
             return listOf(CheckResult(ShellAnalyzer.FILES).apply {
-                gap("Dateien im Speicher (Downloads, Messenger-Anhänge) wurden nicht geprüft: Die Berechtigung „Zugriff auf alle Dateien“ fehlt.", GapFix.PERMISSION_FILES)
+                gap(EngineTexts.FILES_NOT_CHECKED, GapFix.PERMISSION_FILES)
             })
         }
         tracker.replaceSector(RadarSector.FILES, emptyList())
-        emit("Dateien", "Gemeinsamer Speicher …", 0.55f, RadarSector.FILES)
+        emit(EngineTexts.FILES, EngineTexts.FILES_SHARED, 0.55f, RadarSector.FILES)
         var hashed = 0
         val res = storage.collect {
             hashed++
             tracker.appendClean(RadarSector.FILES)
-            emit("Dateien", it, 0.55f + 0.15f * hashed.coerceAtMost(500) / 500f, RadarSector.FILES)
+            emit(EngineTexts.FILES, it, 0.55f + 0.15f * hashed.coerceAtMost(500) / 500f, RadarSector.FILES)
         }
         res.listing.lineSequence().mapNotNull { path -> runCatching { java.io.File(path).lastModified() }.getOrNull() }
             .filter { it > 0L }.minOrNull()?.let { oldestEvidence[TimeRange.FILES] = it }
         val files = ShellAnalyzer.files(res.listing, iocs.set)
         val hashes = ShellAnalyzer.hashes(res.hashes, iocs.set)
-        if (res.skippedLarge > 0) hashes.gap("${res.skippedLarge} Datei(en) über 120 MB wurden nicht mit den Fingerabdrücken verglichen.", kind = GapKind.LARGE_FILES)
-        if (res.unreadable > 0) hashes.gap("${res.unreadable} Datei(en) oder Ordner waren nicht lesbar (z. B. Android/data).", GapFix.SHIZUKU)
+        if (res.skippedLarge > 0) hashes.gap(EngineTexts.largeFilesSkipped(res.skippedLarge), kind = GapKind.LARGE_FILES)
+        if (res.unreadable > 0) hashes.gap(EngineTexts.unreadableFiles(res.unreadable), GapFix.SHIZUKU)
         val listingPaths = res.listing.lineSequence().filter { it.startsWith("/") }.toList()
         tracker.replaceSector(RadarSector.FILES, RadarMath.filePathStatuses(listingPaths, files, hashes))
-        emit("Dateien", "${listingPaths.size} Pfade ausgewertet", 0.72f, RadarSector.FILES)
+        emit(EngineTexts.FILES, EngineTexts.pathsDone(listingPaths.size), 0.72f, RadarSector.FILES)
         return listOf(files, hashes)
     }
 
@@ -195,7 +194,7 @@ class ScanEngine(
         tracker.replaceSector(RadarSector.DEEP, emptyList())
 
         // Order matches the step list: files first, then the deep check.
-        emit("Dateien", "Dateiliste …", 0.53f, RadarSector.FILES)
+        emit(EngineTexts.FILES, EngineTexts.FILES_LISTING, 0.53f, RadarSector.FILES)
         tracker.replaceSector(RadarSector.FILES, emptyList())
         val listRoots = if (root) SHELL_FILE_ROOTS + ROOT_FILE_ROOTS else SHELL_FILE_ROOTS
         val listCmd = "find ${listRoots.joinToString(" ")} -type f 2>/dev/null"
@@ -216,7 +215,7 @@ class ScanEngine(
         out += files
         tracker.replaceSector(RadarSector.FILES, RadarMath.filePathStatuses(listedPaths, files))
 
-        emit("Fingerabdrücke", "Programmdateien werden gehasht …", 0.6f, RadarSector.FILES)
+        emit(EngineTexts.HASHES, EngineTexts.HASHES_RUNNING, 0.6f, RadarSector.FILES)
         val hashRoots = if (root) SHELL_HASH_ROOTS + ROOT_HASH_ROOTS else SHELL_HASH_ROOTS
         val exec = if (root) " -o -perm -u+x" else ""
         val names = StorageCollector.CANDIDATES.joinToString(" -o ") { "-iname '*.$it'" }
@@ -225,12 +224,12 @@ class ScanEngine(
         out += hashes
         tracker.appendSector(RadarSector.FILES, RadarMath.statusesFromCheck(hashes))
 
-        emit("Prozesse", "Laufende Prozesse …", 0.66f, RadarSector.DEEP)
+        emit(EngineTexts.PROCESSES, EngineTexts.PROCESSES_READING, 0.66f, RadarSector.DEEP)
         val processes = ShellAnalyzer.processes(shell.read("ps -A -o NAME", 4 shl 20, 30).orEmpty(), iocs.set)
         out += processes
         tracker.appendSector(RadarSector.DEEP, RadarMath.statusesFromCheck(processes))
 
-        emit("Pakete", "Alle Pakete, auch gelöschte …", 0.69f, RadarSector.DEEP)
+        emit(EngineTexts.PACKAGES, EngineTexts.PACKAGES_READING, 0.69f, RadarSector.DEEP)
         val packages = ShellAnalyzer.packages(
             shell.read("pm list packages -u -i", 4 shl 20, 60).orEmpty(),
             installed,
@@ -247,7 +246,7 @@ class ScanEngine(
                 LogSource.read(shell, label, cmd, { line ->
                     if (label == "logcat") TimeRange.logcatTimestamp(line, System.currentTimeMillis())?.let { t -> oldestLog = minOf(oldestLog ?: t, t) }
                     onLine(line)
-                }, onProgress = { detail -> emit("Systemprotokolle", detail, fraction, RadarSector.DEEP) })
+                }, onProgress = { detail -> emit(EngineTexts.LOGS, detail, fraction, RadarSector.DEEP) })
             }
         }
         val logs = ShellAnalyzer.logs(logSources, iocs.set, installed)
@@ -257,17 +256,17 @@ class ScanEngine(
         tracker.appendSector(RadarSector.DEEP, RadarMath.statusesFromCheck(logs))
 
         if (!root) {
-            out += CheckResult("Root-Prüfung").apply {
-                gap("App-Datenordner (/data/data), Absturzberichte (/data/tombstones) und Systemdateien wurden nicht geprüft. Dafür braucht es Root.", GapFix.ROOT)
+            out += CheckResult(EngineTexts.ROOT_CHECK).apply {
+                gap(EngineTexts.ROOT_NOT_CHECKED, GapFix.ROOT)
             }
         }
-        emit("Tiefenprüfung", "Tiefenprüfung ausgewertet", 0.9f, RadarSector.DEEP)
+        emit(EngineTexts.DEEP_CHECK, EngineTexts.DEEP_DONE, 0.9f, RadarSector.DEEP)
         return out
     }
 
     companion object {
         internal fun indicatorSourceGaps(status: IocStatus): List<Gap> =
-            CheckResult("Indikatoren").apply {
+            CheckResult(EngineTexts.INDICATORS).apply {
                 status.missing.takeIf { it.isNotEmpty() }?.let { sources ->
                     val detail = if (sources.size == 1) {
                         "1 Indikator-Quelle ist noch nicht geladen (${sources.single().name})."
@@ -294,8 +293,9 @@ class ScanEngine(
                 }
             }.gaps
 
-        const val BUILTIN_ADB_RESTART = "Die Tiefenprüfung lief nicht: Das Debugging über WLAN ist aus (z. B. nach einem Neustart des Telefons). " +
-            "Tiefe Prüfung wieder starten: „Debugging über WLAN“ einschalten und noch einmal prüfen."
+        // Says only what the app knows: its connection is gone. Whether wireless debugging is on right now is not known here.
+        const val BUILTIN_ADB_RESTART = "Die Tiefenprüfung lief nicht: Die eingebaute Verbindung ist getrennt (z. B. nach einem Neustart des Telefons " +
+            "oder weil das Debugging über WLAN aus war). „Debugging über WLAN“ einschalten, die tiefe Prüfung in Spyhound neu starten und noch einmal prüfen."
         const val BUILTIN_ADB_NO_KEYSTORE = "Die eingebaute Tiefenprüfung ist auf diesem Telefon nicht verfügbar: Der Android-Schlüsselspeicher kann den Verbindungsschlüssel nicht schützen, ungeschützt speichert Spyhound ihn nicht. " +
             "Laufende Prozesse, Systemprotokolle und App-Daten wurden nicht geprüft. Shizuku oder Root gehen weiterhin."
         const val SHELL_DEAD = "Die Tiefenprüfung lief nicht: Shizuku bzw. Root ist verbunden, antwortet aber nicht. " +
@@ -322,4 +322,46 @@ class ScanEngine(
         val SHELL_HASH_ROOTS = listOf("/data/local/tmp/", "/sdcard/")
         val ROOT_HASH_ROOTS = listOf("/data/data/", "/data/app/", "/data/adb/", "/data/local/")
     }
+}
+
+/**
+ * Every text the scan flow writes itself: step names, step details, check ids and its own gaps. They live in one
+ * place so the English coverage test reads the real strings instead of a hand-made copy.
+ */
+internal object EngineTexts {
+    const val APPS = "Apps"
+    const val APPS_READING = "Installierte Apps werden gelesen …"
+    const val DEVICE = "Gerät"
+    const val DEVICE_READING = "Einstellungen und Systemeigenschaften …"
+    const val DEVICE_DONE = "Gerät ausgewertet"
+    const val SMS = "SMS"
+    const val SMS_READING = "Links in Nachrichten …"
+    const val SMS_UNREADABLE = "SMS nicht lesbar"
+    const val DEEP_CHECK = "Tiefenprüfung"
+    const val DEEP_NEEDS_ACCESS = "Nur mit Shizuku oder Root"
+    const val DEEP_DONE = "Tiefenprüfung ausgewertet"
+    const val DEEP_NOT_CHECKED = "Laufende Prozesse, Systemprotokolle (logcat, dumpsys), gelöschte Apps und Dateien außerhalb des " +
+        "gemeinsamen Speichers wurden nicht geprüft. Dafür braucht es Shizuku (ohne Root) oder Root."
+    const val ROOT_CHECK = "Root-Prüfung"
+    const val ROOT_NOT_CHECKED = "App-Datenordner (/data/data), Absturzberichte (/data/tombstones) und Systemdateien wurden nicht geprüft. Dafür braucht es Root."
+    const val INDICATORS = "Indikatoren"
+    const val DONE = "Fertig"
+    const val FILES = "Dateien"
+    const val FILES_NO_PERMISSION = "Keine Berechtigung"
+    const val FILES_SHARED = "Gemeinsamer Speicher …"
+    const val FILES_LISTING = "Dateiliste …"
+    const val FILES_NOT_CHECKED = "Dateien im Speicher (Downloads, Messenger-Anhänge) wurden nicht geprüft: Die Berechtigung „Zugriff auf alle Dateien“ fehlt."
+    const val HASHES = "Fingerabdrücke"
+    const val HASHES_RUNNING = "Programmdateien werden gehasht …"
+    const val PROCESSES = "Prozesse"
+    const val PROCESSES_READING = "Laufende Prozesse …"
+    const val PACKAGES = "Pakete"
+    const val PACKAGES_READING = "Alle Pakete, auch gelöschte …"
+    const val LOGS = "Systemprotokolle"
+
+    fun appsDone(count: Int) = "$count Apps ausgewertet"
+    fun smsDone(count: Int) = "$count Nachrichten"
+    fun pathsDone(count: Int) = "$count Pfade ausgewertet"
+    fun largeFilesSkipped(count: Int) = "$count Datei(en) über 120 MB wurden nicht mit den Fingerabdrücken verglichen."
+    fun unreadableFiles(count: Int) = "$count Datei(en) oder Ordner waren nicht lesbar (z. B. Android/data)."
 }

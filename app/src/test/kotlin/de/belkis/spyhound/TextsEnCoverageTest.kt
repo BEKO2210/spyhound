@@ -4,6 +4,8 @@ import de.belkis.spyhound.bugreport.Bugreport
 import de.belkis.spyhound.bugreport.BugreportAnalyzer
 import de.belkis.spyhound.bugreport.BugreportParser
 import de.belkis.spyhound.ioc.Category
+import de.belkis.spyhound.ioc.FeedSource
+import de.belkis.spyhound.ioc.IocStatus
 import de.belkis.spyhound.ioc.Indicator
 import de.belkis.spyhound.ioc.IocSet
 import de.belkis.spyhound.ioc.IocType
@@ -13,6 +15,7 @@ import de.belkis.spyhound.scan.AppRecord
 import de.belkis.spyhound.scan.ApkFile
 import de.belkis.spyhound.scan.CheckResult
 import de.belkis.spyhound.scan.DeviceAnalyzer
+import de.belkis.spyhound.scan.EngineTexts
 import de.belkis.spyhound.scan.ForensicTraces
 import de.belkis.spyhound.scan.DeviceState
 import de.belkis.spyhound.scan.GapFix
@@ -213,32 +216,32 @@ class TextsEnCoverageTest {
 
     // ---- engine, UI and report strings that are not reachable without a phone --------------------------
 
-    private fun mirroredEngineTexts(): List<String> = listOf(
-        // ScanEngine / RadarProgress / LogSource / shell: step names and details shown while scanning
-        "Apps", "Installierte Apps werden gelesen …", "12 Apps ausgewertet", "Gerät", "Einstellungen und Systemeigenschaften …",
-        "Gerät ausgewertet", "SMS", "Links in Nachrichten …", "SMS nicht lesbar", "40 Nachrichten", "Tiefenprüfung",
-        "Nur mit Shizuku oder Root", "Fertig", "Start", "", "Dateien", "Keine Berechtigung", "Gemeinsamer Speicher …",
-        "100 Pfade ausgewertet", "Dateiliste …", "Fingerabdrücke", "Programmdateien werden gehasht …", "Prozesse",
-        "Laufende Prozesse …", "Pakete", "Alle Pakete, auch gelöschte …", "Systemprotokolle", "Tiefenprüfung ausgewertet",
+    /** The scan flow's own texts, read from the code that produces them: constants by reflection, counters with a sample. */
+    private fun engineTexts(): List<String> {
+        val type = EngineTexts::class.java
+        val constants = type.declaredFields.filter { it.type == String::class.java }.map { it.isAccessible = true; it.get(null) as String }
+        val counted = type.declaredMethods.filter { it.returnType == String::class.java && it.parameterTypes.contentEquals(arrayOf(Int::class.javaPrimitiveType)) }
+            .map { it.invoke(EngineTexts, 7) as String }
+        assertTrue(constants.size >= 25 && counted.size >= 5, "reflection found ${constants.size} constants and ${counted.size} counters")
+        fun sources(n: Int) = (1..n).map { FeedSource("s$it", "mvt$it", "o/r", "a".repeat(40), "p.txt", "domains-txt", "", Category.MERCENARY, "", "b".repeat(64), false, false) }
+        val sourceGaps = listOf(1, 2).flatMap { n ->
+            listOf(
+                IocStatus(n, 0, missing = sources(n), corrupt = emptyList()),
+                IocStatus(n, 0, missing = emptyList(), corrupt = sources(n)),
+                IocStatus(n, 0, missing = emptyList(), corrupt = emptyList(), outdated = sources(n)),
+            ).flatMap { ScanEngine.indicatorSourceGaps(it) }.map { it.detail }
+        }
+        return constants + counted + sourceGaps
+    }
+
+    private fun mirroredEngineTexts(): List<String> = engineTexts() + listOf(
+        "Start", "",
         LogSource.progressDetail("logcat", 1200), LogSource.progressDetail("dumpsys package", 0),
-        SHIZUKU_STOPPED_BANNER, ScanEngine.BUILTIN_ADB_RESTART, ScanEngine.SHELL_DEAD,
+        SHIZUKU_STOPPED_BANNER, ScanEngine.BUILTIN_ADB_RESTART, ScanEngine.BUILTIN_ADB_NO_KEYSTORE, ScanEngine.SHELL_DEAD,
         // check ids
-        "Root-Prüfung", "Indikatoren", "Fehlerbericht-Prüfung", "Fehlerbericht: Bericht",
+        "Fehlerbericht-Prüfung", "Fehlerbericht: Bericht",
         ShellAnalyzer.PROCESSES, ShellAnalyzer.PACKAGES, ShellAnalyzer.LOGS, ShellAnalyzer.FILES, ShellAnalyzer.HASHES,
         AppAnalyzer.NAME, DeviceAnalyzer.NAME, MessageAnalyzer.NAME,
-        // gaps created inside ScanEngine
-        "Laufende Prozesse, Systemprotokolle (logcat, dumpsys), gelöschte Apps und Dateien außerhalb des " +
-            "gemeinsamen Speichers wurden nicht geprüft. Dafür braucht es Shizuku (ohne Root) oder Root.",
-        "3 Indikator-Quellen sind noch nicht geladen (mvt, echap, toolkit).",
-        "1 Indikator-Quelle ist noch nicht geladen (mvt).",
-        "1 Indikator-Quelle ist veraltet und wurde nicht benutzt (mvt).",
-        "2 Indikator-Quellen sind veraltet und wurden nicht benutzt (mvt, echap).",
-        "1 Indikator-Quelle ist beschädigt und wurde nicht benutzt (mvt).",
-        "2 Indikator-Quellen sind beschädigt und wurden nicht benutzt (mvt, echap).",
-        "Dateien im Speicher (Downloads, Messenger-Anhänge) wurden nicht geprüft: Die Berechtigung „Zugriff auf alle Dateien“ fehlt.",
-        "5 Datei(en) über 120 MB wurden nicht mit den Fingerabdrücken verglichen.",
-        "7 Datei(en) oder Ordner waren nicht lesbar (z. B. Android/data).",
-        "App-Datenordner (/data/data), Absturzberichte (/data/tombstones) und Systemdateien wurden nicht geprüft. Dafür braucht es Root.",
     ) + RadarSector.entries.map { it.label }
 
     // ---- the test ---------------------------------------------------------------------------------------

@@ -38,8 +38,8 @@ object TextsEn : Texts {
         "Ein entsperrter Bootloader, Root oder abgeschaltetes SELinux schwächen den Schutz des Systems. Wenn Sie das nicht selbst eingerichtet haben, ist das ein deutliches Warnzeichen." to
             "An unlocked bootloader, root or disabled SELinux weakens system protection. If you did not set this up, look into it.",
         "Debugging über WLAN ist eingeschaltet." to "Wireless debugging is on.",
-        ScanEngine.BUILTIN_ADB_RESTART to "The deep check did not run: wireless debugging is off (for example after a restart of the phone). " +
-            "Restart the deep check: turn wireless debugging on and scan once more.",
+        ScanEngine.BUILTIN_ADB_RESTART to "The deep check did not run: the built-in connection is closed (for example after a restart of the phone " +
+            "or because wireless debugging was off). Turn wireless debugging on, restart the deep check in Spyhound and scan once more.",
         ScanEngine.BUILTIN_ADB_NO_KEYSTORE to "The built-in deep check is not available on this phone: the Android keystore cannot protect the connection key, and Spyhound does not store it unprotected. " +
             "Running processes, system logs and app data were not checked. Shizuku or root still work.",
         ScanEngine.SHELL_DEAD to "The deep check did not run: Shizuku or root is connected but does not respond. " +

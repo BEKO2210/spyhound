@@ -242,25 +242,26 @@ object RadarMath {
             }
         }
 
+    /** Sector of a check, by its id. Checks without a sector (indicator sources, bug report) return null. */
     fun sectorForCheck(name: String): RadarSector? = when (name) {
         AppAnalyzer.NAME -> RadarSector.APPS
         DeviceAnalyzer.NAME -> RadarSector.DEVICE
-        MessageAnalyzer.NAME, "SMS" -> RadarSector.SMS
-        ShellAnalyzer.FILES, "Dateien" -> RadarSector.FILES
+        MessageAnalyzer.NAME, EngineTexts.SMS -> RadarSector.SMS
+        ShellAnalyzer.FILES -> RadarSector.FILES
         ShellAnalyzer.PROCESSES, ShellAnalyzer.PACKAGES, ShellAnalyzer.LOGS, ShellAnalyzer.HASHES,
-        "Tiefenprüfung", "Root-Prüfung", "Prozesse", "Pakete", "Systemprotokolle",
-        "Fingerabdrücke", "Datei-Fingerabdrücke", "Laufende Prozesse", "Alle Pakete",
+        EngineTexts.DEEP_CHECK, EngineTexts.ROOT_CHECK, EngineTexts.PROCESSES, EngineTexts.PACKAGES, EngineTexts.HASHES,
         -> RadarSector.DEEP
         else -> null
     }
 
     fun fromReport(report: Report): RadarProgress {
         val deepLocked = report.access == AccessLevel.APP &&
-            report.checks.any { it.id == "Tiefenprüfung" && it.gaps.isNotEmpty() }
+            report.checks.any { it.id == EngineTexts.DEEP_CHECK && it.gaps.isNotEmpty() }
         val map = linkedMapOf<RadarSector, MutableList<ElementStatus>>()
         RadarSector.entries.forEach { map[it] = mutableListOf() }
         for (check in report.checks) {
-            val sector = sectorForCheck(check.name) ?: continue
+            // The id is the stable German source name; the name is translated and would match nothing in English.
+            val sector = sectorForCheck(check.id) ?: continue
             if (sector == RadarSector.DEEP && deepLocked && check.examined == 0) continue
             map.getValue(sector).addAll(statusesFromCheck(check))
         }

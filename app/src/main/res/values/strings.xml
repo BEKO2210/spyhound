@@ -444,7 +444,7 @@
     <string name="adb_wizard_retry">Try again</string>
     <string name="adb_wizard_shizuku_section">Alternative: Shizuku</string>
     <string name="adb_wizard_step_done_cd">Step completed</string>
-    <string name="guide_gap_builtin_adb_meaning">The deeper check was not available this time. After a restart of the phone, wireless debugging is switched off. This is a gap, not a result.</string>
+    <string name="guide_gap_builtin_adb_meaning">The deeper check was not available this time because its connection is closed. That happens after a restart of the phone or when wireless debugging was off, even if it is on again now. This is a gap, not a result.</string>
     <string name="guide_gap_builtin_adb_steps">1. Turn “Wireless debugging” back on in “Developer options” (Wi-Fi must be on).\n2. Restart the deeper check in Spyhound. No new code is needed.\n3. Scan again afterwards.</string>
     <string name="harden_title">Secure your phone</string>
     <string name="harden_hint">A short checklist of phone settings that make it harder to attack. Spyhound only reads them; you change them in the system settings.</string>
