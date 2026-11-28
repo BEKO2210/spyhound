@@ -29,7 +29,7 @@ object DnsGuard {
     fun start(activity: Activity) {
         val prep = VpnService.prepare(activity)
         if (prep != null) {
-            activity.startActivity(prep)
+            de.belkis.spyhound.setup.openExternal(activity, prep)
             return
         }
         ContextCompat.startForegroundService(

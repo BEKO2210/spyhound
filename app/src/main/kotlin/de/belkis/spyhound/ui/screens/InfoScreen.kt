@@ -484,7 +484,7 @@ private fun HelpLink(label: String, url: String) {
     TextActionLink(
         text = label,
         onClick = {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            de.belkis.spyhound.setup.openExternal(context, Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         },
         modifier = Modifier.fillMaxWidth(),
     )

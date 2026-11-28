@@ -1,5 +1,6 @@
 package de.belkis.spyhound.setup
 
+import de.belkis.spyhound.R
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -16,14 +17,15 @@ fun isDeveloperOptionsEnabled(context: Context): Boolean =
 fun openShizukuDownload(context: Context) {
     val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$SHIZUKU_PACKAGE"))
     val launch = market.resolveActivity(context.packageManager)
-    context.startActivity(
+    openExternal(
+        context,
         if (launch != null) market
         else Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")),
     )
 }
 
 fun openShizukuApp(context: Context) {
-    context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)?.let { context.startActivity(it) }
+    context.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)?.let { openExternal(context, it) }
 }
 
 fun openDeviceInfoSettings(context: Context) {
@@ -35,6 +37,27 @@ fun openDeveloperSettings(context: Context) {
 }
 
 /** Not every device ships every settings screen; fall back to this app's details page instead of crashing. */
+/**
+ * Opens a screen of another app (browser, dialer, share sheet). A phone without a fitting app, a work profile or a
+ * stripped system throws here; the user gets a short note instead of a closed app. Returns whether it opened.
+ */
+fun openExternal(context: Context, intent: Intent): Boolean = try {
+    // Outside an activity the system refuses to start one without this flag.
+    if (context !is android.app.Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    context.startActivity(intent)
+    true
+} catch (_: ActivityNotFoundException) {
+    noAppNote(context)
+    false
+} catch (_: SecurityException) {
+    noAppNote(context)
+    false
+}
+
+private fun noAppNote(context: Context) {
+    runCatching { android.widget.Toast.makeText(context, R.string.no_app_for_this, android.widget.Toast.LENGTH_LONG).show() }
+}
+
 fun startSettingsSafely(context: Context, intent: Intent) {
     try {
         context.startActivity(intent)

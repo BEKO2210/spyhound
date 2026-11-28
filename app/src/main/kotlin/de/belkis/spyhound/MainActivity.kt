@@ -48,6 +48,7 @@ import de.belkis.spyhound.ui.deepCheckSnapshot
 import de.belkis.spyhound.bugreport.BugreportImport
 import de.belkis.spyhound.dns.DnsGuard
 import de.belkis.spyhound.scan.GapFix
+import de.belkis.spyhound.setup.openExternal
 import de.belkis.spyhound.scan.Progress
 import de.belkis.spyhound.scan.RadarLegendCounts
 import de.belkis.spyhound.scan.RadarProgress
@@ -170,9 +171,8 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationsPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        // No notification prompt at start: it came before the introduction and again on every launch after "don't
+        // allow". The start screen offers it, and the pairing flow asks when it needs the notification.
         setContent {
             SpyhoundTheme {
                 val state by vm.state.collectAsStateWithLifecycle()
@@ -263,7 +263,7 @@ class MainActivity : AppCompatActivity() {
                                     openBugreportPicker()
                                 },
                                 onHelp = {
-                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.accessnow.org/help/")))
+                                    openExternal(this@MainActivity, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.accessnow.org/help/")))
                                 },
                             )
                         }
@@ -377,7 +377,7 @@ class MainActivity : AppCompatActivity() {
                             onGapFix = { fix -> handleGapFix(fix, onOpenDeepCheckSetup) },
                             onBugreport = { openBugreportPicker() },
                             onHelp = {
-                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.accessnow.org/help/")))
+                                openExternal(this@MainActivity, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.accessnow.org/help/")))
                             },
                             heroSymbolModifier = sharedRadar,
                             sourcesUpdating = state.updating,
@@ -417,7 +417,7 @@ class MainActivity : AppCompatActivity() {
                         onOpenPermissionAudit = onOpenPermissionAudit,
                         onOpenHistory = onOpenHistory,
                         onOpenDownloadPage = {
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(de.belkis.spyhound.ioc.AppRelease.DOWNLOAD_PAGE)))
+                            openExternal(this@MainActivity, Intent(Intent.ACTION_VIEW, Uri.parse(de.belkis.spyhound.ioc.AppRelease.DOWNLOAD_PAGE)))
                         },
                         appVersion = BuildConfig.VERSION_NAME,
                         radarModifier = sharedRadar,
@@ -496,13 +496,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openBugreportPicker() {
-        pickBugreport.launch(arrayOf("application/zip"))
+        // Throws when the system file picker is disabled or missing.
+        try {
+            pickBugreport.launch(arrayOf("application/zip"))
+        } catch (_: android.content.ActivityNotFoundException) {
+            android.widget.Toast.makeText(this, R.string.no_app_for_this, android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun toggleDns(enable: Boolean) {
         if (enable) {
             val prep = android.net.VpnService.prepare(this)
-            if (prep != null) vpnPrepare.launch(prep) else DnsGuard.start(this)
+            if (prep != null) {
+                try {
+                    vpnPrepare.launch(prep)
+                } catch (_: android.content.ActivityNotFoundException) {
+                    android.widget.Toast.makeText(this, R.string.no_app_for_this, android.widget.Toast.LENGTH_LONG).show()
+                }
+            } else DnsGuard.start(this)
         } else {
             DnsGuard.stop(this)
         }
@@ -533,19 +544,24 @@ class MainActivity : AppCompatActivity() {
 
     private fun shareReport(report: de.belkis.spyhound.scan.Report) {
         val text = ReportText.render(report, BuildConfig.VERSION_NAME, currentTexts())
-        startActivity(
-            Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, getString(R.string.report_subject))
-                putExtra(Intent.EXTRA_TEXT, text)
-            },
+        openExternal(
+            this,
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, getString(R.string.report_subject))
+                    putExtra(Intent.EXTRA_TEXT, text)
+                },
+                null,
+            ),
         )
     }
 
     /** The short hand-off for another app: counts, indicator names and gaps, no apps or device details. */
     private fun shareSummary(report: de.belkis.spyhound.scan.Report) {
         val text = de.belkis.spyhound.scan.ReportHandoff.render(report, BuildConfig.VERSION_NAME)
-        startActivity(
+        openExternal(
+            this,
             Intent.createChooser(
                 Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"

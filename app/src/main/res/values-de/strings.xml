@@ -597,4 +597,5 @@
     <string name="share_choice_summary">Kurzfassung</string>
     <string name="share_choice_summary_body">Nur Anzahlen, die Namen gefundener Indikatoren und was nicht geprüft wurde. Keine Apps, keine Gerätedaten. Für eine andere App, die dich warnen möchte, etwa vor einer Schlüssel-Wiederherstellung. Sie ist nicht signiert: Keine Funde heißt nie, dass dein Handy sicher ist.</string>
     <string name="share_summary_subject">Spyhound Kurzfassung</string>
+    <string name="no_app_for_this">Auf diesem Gerät gibt es keine App, die das öffnen kann.</string>
 </resources>

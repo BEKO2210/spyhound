@@ -612,7 +612,9 @@ private fun performGuidanceAction(
             } else {
                 Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:help@accessnow.org"))
             }
-            if (target.resolveActivity(context.packageManager) != null) context.startActivity(target) else onHelp()
+            // resolveActivity can be null although an app exists (package visibility), so try first and fall back.
+            val opened = runCatching { context.startActivity(target) }.isSuccess
+            if (!opened) onHelp()
         }
     }
 }
