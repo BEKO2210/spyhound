@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="info_whats_new_items">
-        <item>„Bericht teilen“ bietet jetzt eine Kurzfassung für andere Apps: nur Anzahlen, Indikatornamen und Lücken, nichts Persönliches</item>
-        <item>Nach „Quellen aktualisieren“ sagt Spyhound, wenn es eine neuere Version gibt</item>
-        <item>Galaxy Wearable und seine Kopfhörer-Plugins gelten nicht mehr als „nicht aus einem App-Store“</item>
-        <item>Behoben: Das Ergebnis konnte die App schließen, wenn das Debugging über WLAN nach dem Koppeln aus war</item>
-        <item>Sehr kurze Systemprotokolle heißen jetzt „weniger als 1 Stunde“ statt „letzte 0 Stunden“</item>
+        <item>Eine Liste, die nach einem App-Update nur veraltet ist, heißt nicht mehr „beschädigt“. „Quellen laden“ antwortet jetzt direkt in der Karte</item>
+        <item>Bei nur Hinweisen steht jetzt „Keine bekannten Spuren“ statt „Keine Spuren“</item>
+        <item>Beim Laden der Quellen erfährt GitHub nicht mehr Gerätemodell und Build</item>
+        <item>Der Datenschutztext nennt jetzt auch den Ersatzweg über api.github.com</item>
+        <item>Bildschirmleser lesen die Ergebniskarten ohne doppelten Punkt vor</item>
     </string-array>
     <string-array name="start_statements">
         <item>Offline-Analyse auf bekannte Spyware</item>
