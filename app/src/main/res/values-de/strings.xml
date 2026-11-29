@@ -439,6 +439,9 @@
     <string name="adb_wizard_step2_action">Entwickleroptionen öffnen</string>
     <string name="adb_wizard_step3_title">Code in die Benachrichtigung tippen</string>
     <string name="adb_wizard_step3_body">Spyhound zeigt eine Benachrichtigung mit einem Feld für die sechs Ziffern vom Kopplungsbildschirm.</string>
+    <string name="adb_wizard_notifications_off_title">Benachrichtigungen sind aus</string>
+    <string name="adb_wizard_notifications_off_body">Den Kopplungscode tippst du in eine Benachrichtigung von Spyhound. Solange Benachrichtigungen aus sind, erscheint sie nicht und die Einrichtung geht nicht weiter.</string>
+    <string name="adb_wizard_notifications_off_action">Benachrichtigungen erlauben</string>
     <string name="adb_wizard_success_title">Tiefe Prüfung ist aktiv</string>
     <string name="adb_wizard_success_body">Du kannst jetzt die tiefere Prüfung starten. Nach einem Neustart „Debugging über WLAN“ wieder einschalten – kein neuer Code nötig.</string>
     <string name="adb_wizard_scan_now">Jetzt prüfen</string>

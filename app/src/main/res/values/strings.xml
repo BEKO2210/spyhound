@@ -439,6 +439,9 @@
     <string name="adb_wizard_step2_action">Open developer options</string>
     <string name="adb_wizard_step3_title">Type the code in the notification</string>
     <string name="adb_wizard_step3_body">Spyhound shows a notification with a field for the six digits from the pairing screen.</string>
+    <string name="adb_wizard_notifications_off_title">Notifications are off</string>
+    <string name="adb_wizard_notifications_off_body">You type the pairing code into a notification from Spyhound. While notifications are off it does not appear and the setup cannot go on.</string>
+    <string name="adb_wizard_notifications_off_action">Allow notifications</string>
     <string name="adb_wizard_success_title">Deep check is active</string>
     <string name="adb_wizard_success_body">You can run the deeper scan now. After a phone restart, turn wireless debugging on again – no new code needed.</string>
     <string name="adb_wizard_scan_now">Scan now</string>

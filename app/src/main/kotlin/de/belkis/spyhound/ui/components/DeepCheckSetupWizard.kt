@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -80,6 +81,9 @@ fun DeepCheckSetupWizard(
     adbWirelessOn: Boolean = false,
     adbPairingPort: Int? = null,
     onSetupWithoutPc: (() -> Unit)? = null,
+    /** False when Android would not show Spyhound's notification: the pairing code could not be typed in. */
+    notificationsAllowed: Boolean = true,
+    onAllowNotifications: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val active = activeDeepCheckStep(snapshot)
@@ -110,6 +114,10 @@ fun DeepCheckSetupWizard(
         Spacer(Modifier.height(20.dp))
 
         if (onSetupWithoutPc != null) {
+            if (!notificationsAllowed && onAllowNotifications != null && !snapshot.builtinAdbActive) {
+                NotificationsOffCard(onAllowNotifications)
+                Spacer(Modifier.height(12.dp))
+            }
             BuiltinAdbWizardSection(
                 wirelessOn = adbWirelessOn,
                 adbState = builtinAdb,
@@ -142,6 +150,30 @@ fun DeepCheckSetupWizard(
         Spacer(Modifier.height(24.dp))
     }
 }
+
+/** Shown first: without notifications none of the three steps below can be finished. */
+@Composable
+private fun NotificationsOffCard(onAllow: () -> Unit) {
+    SpyCard(Modifier.testTag(NOTIFICATIONS_OFF_TAG)) {
+        Text(
+            stringResource(R.string.adb_wizard_notifications_off_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = SpyColors.Amber,
+        )
+        Text(
+            stringResource(R.string.adb_wizard_notifications_off_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = SpyColors.Ivory,
+        )
+        SpyButton(
+            text = stringResource(R.string.adb_wizard_notifications_off_action),
+            onClick = onAllow,
+            accent = true,
+        )
+    }
+}
+
+internal const val NOTIFICATIONS_OFF_TAG = "notifications-off"
 
 @Composable
 private fun BuiltinAdbWizardSection(

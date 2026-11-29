@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.belkis.spyhound.BuildConfig
+import de.belkis.spyhound.setup.NotificationAsk
 import de.belkis.spyhound.setup.debugDeepCheckSnapshot
 import de.belkis.spyhound.ui.components.DeepCheckSetupWizard
 import de.belkis.spyhound.ui.deepCheckSnapshot
@@ -101,8 +102,45 @@ class MainActivity : AppCompatActivity() {
         vm.refreshPermissions()
     }
 
-    private val notificationsPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+    /** Whether a notification from Spyhound would be shown at all. The deep-check setup depends on it. */
+    private var notificationsAllowed by mutableStateOf(true)
+    private var notificationRationaleBefore = false
+    private var notificationAskedAt = 0L
+    private var notificationSettingsWanted = false
+
+    private val notificationsPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         vm.refreshPermissions()
+        refreshNotificationsAllowed()
+        val silent = NotificationAsk.refusedWithoutDialog(
+            granted = granted,
+            rationaleBefore = notificationRationaleBefore,
+            rationaleAfter = Build.VERSION.SDK_INT >= 33 && shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS),
+            answeredAfterMillis = android.os.SystemClock.elapsedRealtime() - notificationAskedAt,
+        )
+        // Only on the person's own tap: jumping into the settings when the setup merely opens would be a surprise.
+        if (silent && notificationSettingsWanted) NotificationAsk.openSettings(this)
+        notificationSettingsWanted = false
+    }
+
+    private fun refreshNotificationsAllowed() {
+        notificationsAllowed = androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()
+    }
+
+    /** Asks for notifications; with [openSettingsIfSilent] the settings open when Android shows no dialog any more. */
+    private fun askForNotifications(openSettingsIfSilent: Boolean) {
+        refreshNotificationsAllowed()
+        if (notificationsAllowed) return
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationRationaleBefore = shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+            notificationAskedAt = android.os.SystemClock.elapsedRealtime()
+            notificationSettingsWanted = openSettingsIfSilent
+            notificationsPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else if (openSettingsIfSilent) {
+            // Permission granted (or not needed before Android 13) but notifications switched off in the settings.
+            NotificationAsk.openSettings(this)
+        }
     }
 
     private val vpnPrepare = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -278,6 +316,8 @@ class MainActivity : AppCompatActivity() {
                                 adbWirelessOn = state.adbWirelessOn,
                                 adbPairingPort = state.adbPairingPort,
                                 onSetupWithoutPc = { startBuiltinSetup() },
+                                notificationsAllowed = notificationsAllowed,
+                                onAllowNotifications = { askForNotifications(openSettingsIfSilent = true) },
                                 onScanNow = {
                                     showDeepCheckSetup = false
                                     vm.startScan()
@@ -302,6 +342,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        refreshNotificationsAllowed() // back from the settings: the warning in the setup goes away by itself
         if (!intent.getBooleanExtra(EXTRA_SCAN_SCREENSHOT, false)) vm.onAppVisible()
         if (checkSelfPermission(Manifest.permission.READ_SMS) == PackageManager.PERMISSION_GRANTED) showSmsBlocked = false
     }
@@ -588,9 +629,7 @@ class MainActivity : AppCompatActivity() {
 
     /** The pairing code is typed into a notification, so that needs the notification permission. */
     private fun startBuiltinSetup() {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) notificationsPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        askForNotifications(openSettingsIfSilent = false)
         vm.startBuiltinAdb()
     }
 

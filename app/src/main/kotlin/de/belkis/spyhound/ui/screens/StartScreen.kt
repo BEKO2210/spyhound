@@ -153,8 +153,32 @@ fun StartScreen(
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
         )
     }
+    val activity = context as? android.app.Activity
+    var notificationRationaleBefore by remember { mutableStateOf(false) }
+    var notificationAskedAt by remember { mutableStateOf(0L) }
     val notificationsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationsGranted = granted || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+        // After two refusals Android shows no dialog any more; then "Allow" would do nothing without this.
+        val silent = de.belkis.spyhound.setup.NotificationAsk.refusedWithoutDialog(
+            granted = granted,
+            rationaleBefore = notificationRationaleBefore,
+            rationaleAfter = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true,
+            answeredAfterMillis = android.os.SystemClock.elapsedRealtime() - notificationAskedAt,
+        )
+        if (silent) de.belkis.spyhound.setup.NotificationAsk.openSettings(context)
+    }
+    // Back from the settings the row shows the new state.
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                notificationsGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     val tablet = LocalConfiguration.current.screenWidthDp >= 600
     val headerContent: @Composable ColumnScope.(radarDiameter: Dp, stripCollapse: () -> Float) -> Unit = { radarDiameter, stripCollapse ->
@@ -506,6 +530,9 @@ fun StartScreen(
                     granted = notificationsGranted,
                     onAllow = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            notificationRationaleBefore =
+                                activity?.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) == true
+                            notificationAskedAt = android.os.SystemClock.elapsedRealtime()
                             notificationsLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
                     },

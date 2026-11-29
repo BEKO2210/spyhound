@@ -283,6 +283,19 @@ Belege je Paket; die abgehakten Einträge stehen weiter unten bei ihrem Fundtag.
 - [ ] CI-Wiederholung hat noch keinen echten 429 erlebt. Abnahme: ein Lauf, der wegen 429 wartet und dann grün wird.
 - [x] 08cf24a Abgestürzte Root-Shell: eigene Lücke `ROOT_RETRY` mit Text und Knopf „Root anfragen“ (GuidanceTest).
 
+## Fund 2026-11-29 (Belkis am A15: „ich kann keinen Deep-Scan machen“) – Kopplung ohne Benachrichtigung
+- [x] Ursache am Gerät gelesen: `POST_NOTIFICATIONS: granted=false, USER_FIXED`, WLAN-Debugging an, 0 aktive
+  Spyhound-Benachrichtigungen. Nach zwei Ablehnungen zeigt Android keinen Dialog mehr; Spyhound postete den
+  Kopplungscode ins Leere und sagte nichts. Auch „Erlauben“ am Start tat dann nichts. Betrifft alle Versionen.
+- [x] Behoben (lokal, noch nicht veröffentlicht): Der Assistent zeigt oben „Benachrichtigungen sind aus“ mit Knopf
+  „Benachrichtigungen erlauben“; zeigt Android keinen Dialog, öffnet der Knopf die Benachrichtigungs-Einstellungen
+  von Spyhound. Gleiches für „Erlauben“ am Start; nach der Rückkehr stimmt die Anzeige. NotificationAskTest
+  (Entscheidung, Ziel der Einstellungen, Karte da/weg, Knopf ruft).
+- [ ] Gerätebeleg offen: A15 hat den Build; während des Tests war Belkis selbst am Gerät, darum nichts angetippt.
+  Abnahme: Karte sichtbar, Knopf öffnet Einstellungen, nach dem Einschalten erscheint die Kopplungs-Benachrichtigung
+  und die Karte verschwindet.
+- [ ] Danach 0.3.20 (braucht Belkis' OK).
+
 ## Release 0.3.19 (2026-11-29) – Rechte auf der App-Karte, ruhige Scan-Anzeige, alle Schritte auf kurzen Handys
 - [x] Veröffentlicht nach Belkis' OK („Veröffentliche 0.3.19 ausdrücklich“):
   github.com/BEKO2210/spyhound/releases/tag/v0.3.19, Tag-Commit 51191bb, CI-Lauf 46280885509 grün.
@@ -690,6 +703,9 @@ Beleg Nachtrunde 1: 1186e7d, 114 Tests grün, Release-Build mit Prüfsummen grü
       Pflichtangaben) – plus: externe Links (Hilfe, GitHub Sponsors) öffnen nur auf Tipp den Browser.
 
 ## Genom (was wir gelernt haben – nie löschen, nur verfeinern)
+- Ein Recht, von dem ein Ablauf abhängt, kann dauerhaft abgelehnt sein: Android antwortet dann sofort und ohne Dialog.
+  Jeder solche Ablauf braucht eine sichtbare Meldung und den Weg in die Einstellungen, sonst wartet er stumm.
+  (2026-11-29, A15: Kopplungscode-Benachrichtigung)
 - Bildtests auf einem hohen Handy beweisen nichts für kurze: Feste Höhen passen dort, auf einem A15 quetscht die
   Spalte still. Layout braucht einen Maß-Test je Gerätegröße (Zeilenhöhe, nichts unter dem Knopf). (2026-11-29, A15)
 - Ein Gerätebeleg für Fehlerfälle braucht kein präpariertes Gerät: ein Beleg-Build mit falschem Pin, altem Datum und
