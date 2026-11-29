@@ -283,6 +283,13 @@ Belege je Paket; die abgehakten Einträge stehen weiter unten bei ihrem Fundtag.
 - [ ] CI-Wiederholung hat noch keinen echten 429 erlebt. Abnahme: ein Lauf, der wegen 429 wartet und dann grün wird.
 - [x] 08cf24a Abgestürzte Root-Shell: eigene Lücke `ROOT_RETRY` mit Text und Knopf „Root anfragen“ (GuidanceTest).
 
+## Release 0.3.19 (2026-11-29) – Rechte auf der App-Karte, ruhige Scan-Anzeige, alle Schritte auf kurzen Handys
+- [x] Veröffentlicht nach Belkis' OK („Veröffentliche 0.3.19 ausdrücklich“):
+  github.com/BEKO2210/spyhound/releases/tag/v0.3.19, Tag-Commit 51191bb, CI-Lauf 46280885509 grün.
+  APK-SHA-256 9f076ffadb859fa424f0eccd408a4551d8f1d4093564a1d20e7edf06e2db3052, Signatur 2ae3bd1b… wie 0.3.18, Rechte
+  identisch zu 0.3.18, `REPRODUCIBLE: 473 files identical`, Download gegen SHA256SUMS geprüft. Genau diese APK lief
+  vorher auf dem Galaxy A15 als Update, Start ohne Absturz. Listen unverändert (Stand 2026-11-28).
+
 ## Runde 2026-11-29 – Gerätebelege, Scan-Anzeige, Rechte auf der Karte (469 Tests, Lint, Bildvergleich grün)
 - [x] 08cf24a Erklärung zum Sideload-Hinweis nennt jetzt auch „kein Symbol im App-Menü“ (am A15 gesehen: Karte sprach
   von weitreichenden Rechten bei einer App ohne jedes Recht).
