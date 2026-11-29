@@ -580,7 +580,7 @@ class MainActivity : AppCompatActivity() {
             GapFix.PERMISSION_SMS -> smsPermission.launch(Manifest.permission.READ_SMS)
             GapFix.PERMISSION_FILES -> openAllFilesAccess()
             GapFix.SHIZUKU, GapFix.RESTART_BUILTIN_ADB -> onDeepCheckSetup()
-            GapFix.ROOT -> vm.requestRoot()
+            GapFix.ROOT, GapFix.ROOT_RETRY -> vm.requestRoot()
             GapFix.UPDATE_INDICATORS -> vm.updateIndicators()
             GapFix.NONE -> Unit
         }

@@ -111,7 +111,7 @@ class ScanEngine(
             checks += storageCheck(tracker, ::emit, oldestEvidence)
             checks += CheckResult(EngineTexts.DEEP_CHECK).apply {
                 if (shell.isBuiltinAdb) gap(BUILTIN_ADB_RESTART, GapFix.RESTART_BUILTIN_ADB)
-                else gap(SHELL_DEAD, if (shell.level == AccessLevel.ROOT) GapFix.ROOT else GapFix.SHIZUKU)
+                else gap(SHELL_DEAD, if (shell.level == AccessLevel.ROOT) GapFix.ROOT_RETRY else GapFix.SHIZUKU)
             }
         } else {
             checks += storageCheck(tracker, ::emit, oldestEvidence)

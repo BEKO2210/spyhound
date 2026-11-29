@@ -280,7 +280,7 @@
     <string name="guide_finding_forensic_variston_steps">1. Setze das Handy nicht zurück und lösche nichts, bevor eine Fachstelle hingesehen hat. Sonst geht Spuren verloren.\n2. Digital Security Helpline von Access Now (kostenlos): help@accessnow.org.\n3. Führe vertrauliche Gespräche vorerst über ein anderes Gerät.</string>
     <string name="guide_gap_malware_coverage_meaning">Die Schadsoftware-Liste enthält Fingerabdrücke bekannter Android-Schadsoftware aus den geladenen Quellen. Es zählen nur exakte Treffer – kein Virenscanner, kein Ersatz für Play Protect.</string>
     <string name="guide_gap_malware_coverage_steps">1. Du musst nichts tun.\n2. Lass Play Protect eingeschaltet und installiere Apps nur aus vertrauenswürdigen Stores.</string>
-    <string name="guide_lead_sideloaded_app_meaning">Diese App stammt nicht aus einem App-Store und hat weitreichende Rechte. Das ist nur ein Hinweis, kein Fund: Viele harmlose Apps kommen so aufs Handy.</string>
+    <string name="guide_lead_sideloaded_app_meaning">Diese App stammt nicht aus einem App-Store und hat weitreichende Rechte oder kein Symbol im App-Menü. Das ist nur ein Hinweis, kein Fund: Viele harmlose Apps kommen so aufs Handy.</string>
     <string name="guide_lead_sideloaded_app_steps">1. Erkennst du die App und hast du sie selbst installiert? Dann ist alles in Ordnung.\n2. Wenn nicht: Öffne „App-Info“ und prüfe, was sie darf.\n3. Du brauchst sie nicht? Deinstalliere sie. Fühlst du dich überwacht, hol dir vorher Hilfe – das Entfernen kann auffallen.</string>
     <string name="guide_lead_app_powers_meaning">Diese App darf den Bildschirm mitlesen oder sich gegen das Löschen wehren. Das brauchen auch seriöse Apps, zum Beispiel Passwortmanager. Es ist ein Hinweis, kein Fund.</string>
     <string name="guide_lead_app_powers_steps">1. Öffne in den Einstellungen „Bedienungshilfen“ und sieh nach, welche Apps dort eingeschaltet sind.\n2. Schalte aus, was du nicht kennst oder nicht brauchst.\n3. Lässt sich eine App nicht ausschalten oder deinstallieren, hol dir Hilfe.</string>
@@ -313,6 +313,8 @@
     <string name="guide_gap_shizuku_steps">1. Richte die tiefere Prüfung ein. Der Assistent führt dich Schritt für Schritt.\n2. Prüfe danach noch einmal.</string>
     <string name="guide_gap_root_meaning">Der innerste Teil des Handys wurde nicht geprüft, weil dafür Root nötig ist. Das ist eine Lücke, kein Ergebnis.</string>
     <string name="guide_gap_root_steps">1. Du musst nichts tun. Die tiefere Prüfung deckt schon viel ab.\n2. Bei starkem Verdacht frag eine Fachstelle, die das Handy genauer ansehen kann.</string>
+    <string name="guide_gap_root_retry_meaning">Root war erlaubt, hat aber während der Prüfung nicht mehr geantwortet. Darum fehlt die Tiefenprüfung. Das ist eine Lücke, kein Ergebnis.</string>
+    <string name="guide_gap_root_retry_steps">1. Tippe auf „Root anfragen“ und erlaube den Zugriff noch einmal.\n2. Prüfe danach noch einmal.</string>
     <string name="guide_gap_update_indicators_meaning">Spyhound kennt noch nicht alle Spuren, weil einige Listen fehlen, veraltet oder beschädigt sind. Darum kann es weniger finden.</string>
     <string name="guide_gap_update_indicators_steps">1. Verbinde dich mit dem Internet und lade die Listen neu.\n2. Prüfe danach noch einmal.</string>
     <string name="guide_gap_app_files_meaning">Einige App-Dateien konnten nicht gelesen werden und wurden deshalb nicht verglichen. Das ist eine Lücke, kein Ergebnis.</string>

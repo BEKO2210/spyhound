@@ -280,7 +280,7 @@
     <string name="guide_finding_forensic_variston_steps">1. Do not reset your phone or delete anything until an expert has looked at it. Otherwise evidence is lost.\n2. Contact the Access Now Digital Security Helpline (free): help@accessnow.org.\n3. Have private conversations from another device for now.</string>
     <string name="guide_gap_malware_coverage_meaning">The malware list contains fingerprints of known Android malware from loaded sources. Only exact fingerprint matches count. Not a virus scanner, no replacement for Play Protect.</string>
     <string name="guide_gap_malware_coverage_steps">1. You do not need to do anything.\n2. Keep Play Protect on and install apps from trusted stores only.</string>
-    <string name="guide_lead_sideloaded_app_meaning">This app did not come from an app store and has far-reaching permissions. It is only a hint, not a finding: many harmless apps are installed this way.</string>
+    <string name="guide_lead_sideloaded_app_meaning">This app did not come from an app store and has far-reaching permissions or no icon in the app menu. It is only a hint, not a finding: many harmless apps are installed this way.</string>
     <string name="guide_lead_sideloaded_app_steps">1. Do you recognise the app and did you install it yourself? Then all is well.\n2. If not, open “App info” and check what it is allowed to do.\n3. Do not need it? Uninstall it. If you feel watched, get help first: removing it can be noticed.</string>
     <string name="guide_lead_app_powers_meaning">This app can read your screen or resist being removed. Trusted apps such as password managers need this too. It is a hint, not a finding.</string>
     <string name="guide_lead_app_powers_steps">1. Open “Accessibility” in Settings and see which apps are switched on.\n2. Switch off what you do not know or need.\n3. If an app cannot be switched off or uninstalled, get help.</string>
@@ -313,6 +313,8 @@
     <string name="guide_gap_shizuku_steps">1. Set up the deeper check. The guide leads you step by step.\n2. Scan again afterwards.</string>
     <string name="guide_gap_root_meaning">The innermost part of your phone was not checked because it needs root. This is a gap, not a result.</string>
     <string name="guide_gap_root_steps">1. You do not need to do anything. The deeper check already covers a lot.\n2. If you strongly suspect something, ask an expert who can examine the phone more closely.</string>
+    <string name="guide_gap_root_retry_meaning">Root was allowed but stopped answering during the scan, so the deep check is missing. This is a gap, not a result.</string>
+    <string name="guide_gap_root_retry_steps">1. Tap “Request root” and allow access once more.\n2. Scan again afterwards.</string>
     <string name="guide_gap_update_indicators_meaning">Spyhound does not know all traces yet because some lists are missing, outdated or damaged. It may therefore find less.</string>
     <string name="guide_gap_update_indicators_steps">1. Connect to the internet and reload the lists.\n2. Scan again afterwards.</string>
     <string name="guide_gap_app_files_meaning">Some app files could not be read and so were not compared. This is a gap, not a result.</string>

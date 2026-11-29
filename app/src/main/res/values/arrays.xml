@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="info_whats_new_items">
-        <item>A list that is only outdated after an app update is no longer called “damaged”. “Load sources” now answers right in the card</item>
-        <item>With leads only, the result now says “No known traces” instead of “No traces”</item>
-        <item>When loading sources, GitHub no longer learns the phone model and build</item>
-        <item>The privacy text now also names the fallback route through api.github.com</item>
-        <item>Screen readers read the result cards without a doubled full stop</item>
+        <item>The start and result screens show how old the lists are. If they are more than 90 days old, a calm note says so</item>
+        <item>“Load sources” names the reason when it fails: no connection, server, storage or checksum</item>
+        <item>An app installed over the cable that names an app store as its source is now recognised as a lead</item>
+        <item>If no app can open a link, Spyhound says so instead of closing</item>
+        <item>On start, Spyhound no longer asks for notifications and no longer fetches an emoji font</item>
+        <item>If root stops answering during a scan, the gap now offers “Request root”</item>
     </string-array>
     <!-- Start screen banner. Order is fixed: offline, stays on device, count (%1$s indicators, %2$d sources),
          sources (%1$s names), short sources variant, open source. -->

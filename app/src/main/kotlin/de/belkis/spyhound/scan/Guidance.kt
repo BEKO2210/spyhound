@@ -14,6 +14,7 @@ enum class GuidanceAction {
     PERMISSION_FILES,
     SETUP_DEEP_CHECK,
     UPDATE_INDICATORS,
+    REQUEST_ROOT,
     GET_HELP,
 }
 
@@ -65,6 +66,8 @@ fun guidanceFor(gap: Gap): Guidance = when (gap.fix) {
     GapFix.SHIZUKU -> guide("gap_shizuku", GuidanceAction.SETUP_DEEP_CHECK)
     // The text says "you do not need to do anything"; a button to set up the deep check would contradict it.
     GapFix.ROOT -> guide("gap_root", null)
+    // Root was granted but its shell died: asking again is the fix, so this gap does get a button.
+    GapFix.ROOT_RETRY -> guide("gap_root_retry", GuidanceAction.REQUEST_ROOT)
     GapFix.RESTART_BUILTIN_ADB -> guide("gap_builtin_adb", GuidanceAction.SETUP_DEEP_CHECK)
     GapFix.UPDATE_INDICATORS -> guide("gap_update_indicators", GuidanceAction.UPDATE_INDICATORS)
     GapFix.NONE -> when (gap.kind) {

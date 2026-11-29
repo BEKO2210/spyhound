@@ -587,6 +587,7 @@ private fun GuidanceAction.label(): Int = when (this) {
     GuidanceAction.PERMISSION_FILES -> R.string.t_056
     GuidanceAction.SETUP_DEEP_CHECK -> R.string.t_042
     GuidanceAction.UPDATE_INDICATORS -> R.string.t_057
+    GuidanceAction.REQUEST_ROOT -> R.string.t_006
     GuidanceAction.GET_HELP -> R.string.t_050
 }
 
@@ -610,6 +611,7 @@ private fun performGuidanceAction(
         GuidanceAction.PERMISSION_FILES -> onGapFix(GapFix.PERMISSION_FILES)
         GuidanceAction.SETUP_DEEP_CHECK -> onGapFix(entry.gapFix?.takeIf { it != GapFix.NONE } ?: GapFix.SHIZUKU)
         GuidanceAction.UPDATE_INDICATORS -> onGapFix(GapFix.UPDATE_INDICATORS)
+        GuidanceAction.REQUEST_ROOT -> onGapFix(GapFix.ROOT_RETRY)
         GuidanceAction.GET_HELP -> {
             val target = if (entry.guidance.meaningKey.contains("stalkerware")) {
                 Intent(Intent.ACTION_DIAL, Uri.parse("tel:116016"))

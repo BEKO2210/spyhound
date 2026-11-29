@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="info_whats_new_items">
-        <item>Eine Liste, die nach einem App-Update nur veraltet ist, heißt nicht mehr „beschädigt“. „Quellen laden“ antwortet jetzt direkt in der Karte</item>
-        <item>Bei nur Hinweisen steht jetzt „Keine bekannten Spuren“ statt „Keine Spuren“</item>
-        <item>Beim Laden der Quellen erfährt GitHub nicht mehr Gerätemodell und Build</item>
-        <item>Der Datenschutztext nennt jetzt auch den Ersatzweg über api.github.com</item>
-        <item>Bildschirmleser lesen die Ergebniskarten ohne doppelten Punkt vor</item>
+        <item>Die Start- und Ergebnisseite zeigen den Stand der Listen. Sind sie über 90 Tage alt, steht dort ein ruhiger Hinweis</item>
+        <item>„Quellen laden“ nennt den Grund, wenn es nicht klappt: keine Verbindung, Server, Speicher oder Prüfsumme</item>
+        <item>Eine App, die per Kabel installiert wurde und einen App-Store als Quelle angibt, wird als Hinweis erkannt</item>
+        <item>Gibt es keine App, die einen Link öffnen kann, sagt Spyhound das, statt sich zu schließen</item>
+        <item>Beim Start fragt Spyhound nicht mehr nach Benachrichtigungen und holt keine Emoji-Schrift</item>
+        <item>Antwortet Root während der Prüfung nicht mehr, bietet die Lücke jetzt „Root anfragen“ an</item>
     </string-array>
     <string-array name="start_statements">
         <item>Offline-Analyse auf bekannte Spyware</item>
