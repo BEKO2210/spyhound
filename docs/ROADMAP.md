@@ -38,9 +38,9 @@ Saat für danach (wird zum Punkt mit Abnahme, sobald es dran ist):
 - Weitere Sprachen nach Bedarf der Nutzer (Rückmeldungen aus dem Feldtest).
 - Rückmeldungen aus Issues und Fehlerberichten werden Roadmap-Punkte, nicht Liste im Kopf.
 
-## Kompass (aktuelle Schwerpunkte, neu geordnet 2026-11-28 nach Release 0.3.18)
+## Kompass (aktuelle Schwerpunkte, neu geordnet 2026-11-29 mit Release 0.3.19)
 1. **Weg zu 1.0** – Gerätebreite läuft (S21 Ultra, Tab A8 neu; TABWEE W90 offen), TalkBack-Durchgang, Feldtest mit 3 Personen; F-Droid erst ab 2027-02-01 wieder einreichen (3-Monats-Regel).
-2. **Runde vom 28.11. am Gerät belegen** – alle Befunde vom 22., 25. und 28.11. sind behoben und getestet; offen sind die Gerätebelege (Fehlergründe beim Laden, Hinweis nach 91 Tagen, `adb install -i`, Android-17-Mitschnitt) und der Text für eine abgestürzte Root-Shell. Danach 0.3.19.
+2. **Nach 0.3.19** – Gerätebelege der Runde vom 28.11. sind da (A15, 2026-11-29). Offen bleiben nur Belege, für die ein Gerät fehlt: mDNS-Mitschnitt auf Android 17, echter 429 in der CI, TABWEE W90. Rückmeldungen zur neuen Scan-Anzeige und zu den Rechte-Marken abwarten.
 3. **Virenschutz-Quellen** – MalwareBazaar 10.152 Hashes (Abruf 2026-11-28); nächstes Wochen-Update ab 2026-12-05. Positivliste wächst mit jedem Gerät.
 4. **Rückmeldungen** – Issue #3: Damadori hält Format v1 für ausreichend (2026-11-20); Antwort/Schließen nach Belkis' OK.
 
@@ -270,13 +270,36 @@ Belege je Paket; die abgehakten Einträge stehen weiter unten bei ihrem Fundtag.
 - Am Gerät gesehen (Galaxy A15, Build aus e408cf3 als Update über 0.3.18): Start ohne Benachrichtigungs-Dialog, „Stand
   der Listen: 28.11.2026“ am Start und im Ergebnis, „46 Quellen bereit · alle schon aktuell“ ungekürzt, Basis-Scan
   0 Funde · 9 Hinweise · 3 Lücken, Crash-Log leer.
-- [ ] Nur durch Tests belegt, am Gerät noch offen: Fehlergründe beim Laden (Flugmodus, falsche Prüfsumme), Hinweis
-  ohne Browser, Installation mit `adb install -i`, Hinweis nach 91 Tagen, gemerkte Version nach Neustart, mDNS auf
-  Android 17 (Mitschnitt), Emoji-Abruf (Mitschnitt). Abnahme: je ein Gerätebeleg.
+- [x] Am Gerät belegt (Galaxy A15, 2026-11-29, Beleg-Build mit falschem Pin, Listendatum 01.08. und Versionsname
+  0.3.17, nach den Belegen wieder durch den regulären Build ersetzt): „Eine Liste passt nicht zu ihrer Prüfsumme und
+  wird nicht benutzt“ bei 45/46 Quellen; „Keine Verbindung – später erneut versuchen“ bei gesperrtem Netz nur für
+  Spyhound; „Die Listen sind über 90 Tage alt …“ mit „Stand der Listen: 01.08.2026“ am Start und im Ergebnis;
+  „Spyhound 0.3.18 ist da. Du hast 0.3.17.“ bleibt nach Beenden und Neustart ohne Netz stehen; ohne Browser (Chrome
+  kurz deaktiviert, danach wieder an) Meldung „Auf diesem Gerät gibt es keine App, die das öffnen kann.“ und kein
+  Absturz; leere Test-App mit `adb install -i com.android.vending` → Hinweis „Über USB-Debugging installiert, nennt
+  aber einen App-Store als Quelle“ (Test-App danach entfernt). Start ohne eine Zeile zu Emoji-Schrift im Log.
+- [ ] mDNS-Anfrage auf Android 17: kein Gerät mit Android 17 im Netz (A15, Tab S9, W90 haben Android 16). Abnahme:
+  Mitschnitt auf einem Android-17-Gerät ohne mDNS-Anfrage vor der Einrichtung.
 - [ ] CI-Wiederholung hat noch keinen echten 429 erlebt. Abnahme: ein Lauf, der wegen 429 wartet und dann grün wird.
-- [ ] Gefunden, nicht behoben: Bei abgestürzter Root-Shell bekommt die Lücke den Text der Root-Lücke („Du musst
-  nichts tun“), obwohl „Root erneut erlauben“ hilft (`ScanEngine`, `SHELL_DEAD` mit `GapFix.ROOT`). Abnahme: eigener
-  Anleitungstext mit Knopf „Root anfragen“, Test.
+- [x] 08cf24a Abgestürzte Root-Shell: eigene Lücke `ROOT_RETRY` mit Text und Knopf „Root anfragen“ (GuidanceTest).
+
+## Runde 2026-11-29 – Gerätebelege, Scan-Anzeige, Rechte auf der Karte (469 Tests, Lint, Bildvergleich grün)
+- [x] 08cf24a Erklärung zum Sideload-Hinweis nennt jetzt auch „kein Symbol im App-Menü“ (am A15 gesehen: Karte sprach
+  von weitreichenden Rechten bei einer App ohne jedes Recht).
+- [x] 9fdac3d Wunsch Belkis: **Scan-Anzeige**. Der wandernde Lichtstreifen auf der laufenden Zeile sah wie ein
+  Zeichenfehler aus. Jetzt ruhige, runde Tönung und ein Bogen, der um den Ring läuft; ohne Bewegung ein Bernstein-Ring.
+- [x] 9fdac3d Wunsch Belkis: **Was darf welche App**. Zugeklappte App-Karten zeigen die Rechte als Marken (Mikrofon,
+  Genauer Standort, Bedienungshilfe …) und lesen sie vor. Aus dem Hinweistext gelesen (`LeadAbilities`), darum auch
+  für gespeicherte und übersetzte Berichte. Tests: LeadAbilitiesTest nimmt die Texte aus dem echten Analyzer in DE/EN,
+  ResultAbilityMarksTest prüft zugeklappt, Vorlesetext und kleines Handy mit doppelter Schrift, Bild `result_abilities`.
+- [x] Fund am A15, behoben: Auf kürzeren Handys wurden die fünf Schritt-Zeilen gequetscht, „Tiefenprüfung“ lag unter
+  „Abbrechen“. Das Radar gibt jetzt nach (96–260 dp), unter 700 dp Höhe engere Zeilen ohne Einleitungssatz.
+  ScanLayoutTest (A15-Maß, hohes Handy, 360×640) schlägt gegen den alten Stand fehl (2 von 3) und ist jetzt grün.
+  A15: alle fünf Zeilen im Abstand von 135 px, Scan 0 Funde · 9 Hinweise · 3 Lücken, Crash-Log leer.
+- [ ] Offen: Bei sehr großer Schrift (ab ~1,5-fach) auf kurzen Handys kann die Schrittliste wieder eng werden.
+  Abnahme: ScanLayoutTest mit Schriftgröße 1,5 auf 384×760 grün.
+- [ ] Offen: Beim kleinen Radar ragt die Beschriftung „TIEFENPRÜFUNG“ leicht in den Radarrand. Abnahme: Foto A15 ohne
+  Überlappung.
 
 ## Release 0.3.18 (2026-11-28) – „veraltet“ statt „beschädigt“, ehrliches Urteil, kein Gerätemodell an GitHub
 - [x] Veröffentlicht nach Belkis' OK: github.com/BEKO2210/spyhound/releases/tag/v0.3.18, Tag-Commit b6239fd.
@@ -660,6 +683,12 @@ Beleg Nachtrunde 1: 1186e7d, 114 Tests grün, Release-Build mit Prüfsummen grü
       Pflichtangaben) – plus: externe Links (Hilfe, GitHub Sponsors) öffnen nur auf Tipp den Browser.
 
 ## Genom (was wir gelernt haben – nie löschen, nur verfeinern)
+- Bildtests auf einem hohen Handy beweisen nichts für kurze: Feste Höhen passen dort, auf einem A15 quetscht die
+  Spalte still. Layout braucht einen Maß-Test je Gerätegröße (Zeilenhöhe, nichts unter dem Knopf). (2026-11-29, A15)
+- Ein Gerätebeleg für Fehlerfälle braucht kein präpariertes Gerät: ein Beleg-Build mit falschem Pin, altem Datum und
+  älterem Versionsnamen, Netz nur für die App sperren (`cmd connectivity set-package-networking-enabled`). (2026-11-29)
+- Neue Angaben für alte Berichte aus dem vorhandenen Text lesen statt ein Feld anzubauen, wenn Speicher, Übersetzung
+  und Hintergrundlauf den Bericht aus Texten neu aufbauen. Der Test nimmt die Texte dann aus dem echten Analyzer.
 - Zahlen und Gründe als Daten weiterreichen, nie als fertigen Satz: Die Rückmeldung „16 neu geladen“ zählte falsch und
   war nicht übersetzbar, weil der Speicher einen deutschen Satz baute und die Oberfläche darin nach „fehlgeschlagen“ suchte.
 - Ein Text darf nur behaupten, was die App an dieser Stelle weiß („Verbindung getrennt“, nicht „Debugging ist aus“).

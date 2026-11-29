@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -91,9 +92,14 @@ private val ScanPercentSlotWidth = 120.dp
 private val ScanStepSlotHeight = 22.dp
 private val ScanDetailSlotHeight = 24.dp
 private val ScanRadarSize = 260.dp
-private val ScanRadarBlockHeight = ScanRadarSize + 40.dp
+private val ScanRadarLegendReserve = 40.dp
+private val ScanRadarMinSize = 96.dp
+private val ScanRadarBlockHeight = ScanRadarSize + ScanRadarLegendReserve
 private val ScanStepRowHeight = 48.dp
-private val ScanStepListHeight = ScanStepRowHeight * SCAN_STEPS.size
+
+/** Short screens (under 700 dp): tighter step rows and no intro line, so all five steps stay above the button. */
+private val ScanStepRowHeightShort = 36.dp
+private const val ScanShortScreenDp = 700
 private val ScanCancelReserve = 64.dp
 
 /** One turn of the ring on the running step: slow enough to read as "working", not as an alarm. */
@@ -109,6 +115,8 @@ fun ScanScreen(
     val texts = if (LocalConfiguration.current.locales[0].language == "de") TextsDe else TextsEn
     val motion = LocalMotionEnabled.current
     val wide = LocalConfiguration.current.screenWidthDp >= 600
+    val short = !wide && LocalConfiguration.current.screenHeightDp < ScanShortScreenDp
+    val rowHeight = if (short) ScanStepRowHeightShort else ScanStepRowHeight
     val current = completedAreas(progress.fraction, progress.radar?.activeSector?.ordinal)
     val radar = progress.radar
     val context = LocalContext.current
@@ -168,7 +176,7 @@ fun ScanScreen(
                 .padding(bottom = ScanCancelReserve),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ScanHeading()
+            ScanHeading(intro = !short)
             if (wide) {
                 Row(
                     Modifier
@@ -213,20 +221,28 @@ fun ScanScreen(
                         ScanNow(texts.text(progress.step), texts.text(shownDetail), motion)
                         Spacer(Modifier.height(16.dp))
                         Spacer(Modifier.height(12.dp))
-                        ScanSteps(progress, current, shimmer, motion)
+                        ScanSteps(progress, current, shimmer, motion, rowHeight)
                         Spacer(Modifier.weight(1f))
                     }
                 }
             } else {
-                Column(
-                    modifier = Modifier.height(ScanRadarBlockHeight),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                // The radar gives way on short screens. With a fixed size the five step rows were squeezed and the
+                // last one slid under the cancel button (Galaxy A15).
+                BoxWithConstraints(
+                    Modifier.weight(1f, fill = false).heightIn(max = ScanRadarBlockHeight),
+                    contentAlignment = Alignment.TopCenter,
                 ) {
-                    ScanRadar(radar = radar, modifier = radarModifier)
-                    RadarLegend(
-                        legend = radar?.legend ?: RadarLegendCounts(),
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
+                    val radarSize = (maxHeight - ScanRadarLegendReserve).coerceIn(ScanRadarMinSize, ScanRadarSize)
+                    Column(
+                        modifier = Modifier.height(radarSize + ScanRadarLegendReserve),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        ScanRadar(radar = radar, modifier = radarModifier, size = radarSize)
+                        RadarLegend(
+                            legend = radar?.legend ?: RadarLegendCounts(),
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
                 }
                 Spacer(Modifier.height(16.dp))
                 ScanPercent(pct)
@@ -235,8 +251,7 @@ fun ScanScreen(
                 Spacer(Modifier.height(16.dp))
                 ScanNow(texts.text(progress.step), texts.text(shownDetail), motion)
                 Spacer(Modifier.height(8.dp))
-                ScanSteps(progress, current, shimmer, motion)
-                Spacer(Modifier.weight(1f))
+                ScanSteps(progress, current, shimmer, motion, rowHeight)
             }
         }
         if (wide) {
@@ -262,22 +277,24 @@ fun ScanScreen(
 }
 
 @Composable
-private fun ScanHeading() {
+private fun ScanHeading(intro: Boolean) {
     Text(
         stringResource(R.string.scan_title),
         style = MaterialTheme.typography.headlineLarge,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
-    Spacer(Modifier.height(6.dp))
-    Text(
-        stringResource(R.string.scan_intro),
-        style = MaterialTheme.typography.bodyMedium,
-        textAlign = TextAlign.Center,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    if (intro) {
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(R.string.scan_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
     Spacer(Modifier.height(16.dp))
 }
 
@@ -367,8 +384,8 @@ private fun ScanNow(step: String, detail: String, motion: Boolean) {
 }
 
 @Composable
-private fun ScanSteps(progress: Progress, current: Int, shimmer: Float, motion: Boolean) {
-    Column(Modifier.fillMaxWidth().height(ScanStepListHeight)) {
+private fun ScanSteps(progress: Progress, current: Int, shimmer: Float, motion: Boolean, rowHeight: Dp) {
+    Column(Modifier.fillMaxWidth().height(rowHeight * SCAN_STEPS.size)) {
         SCAN_STEPS.forEachIndexed { index, label ->
             val done = progress.fraction >= 1f || current > index
             val active = when (index) {
@@ -380,13 +397,14 @@ private fun ScanSteps(progress: Progress, current: Int, shimmer: Float, motion: 
                 done = done,
                 active = active,
                 shimmer = if (motion) shimmer else -1f,
+                rowHeight = rowHeight,
             )
         }
     }
 }
 
 @Composable
-private fun ScanStepLine(label: String, done: Boolean, active: Boolean, shimmer: Float) {
+private fun ScanStepLine(label: String, done: Boolean, active: Boolean, shimmer: Float, rowHeight: Dp) {
     var settled by remember { mutableStateOf(false) }
     val trim by animateFloatAsState(
         targetValue = if (done) 1f else 0f,
@@ -405,7 +423,7 @@ private fun ScanStepLine(label: String, done: Boolean, active: Boolean, shimmer:
     Row(
         Modifier
             .fillMaxWidth()
-            .height(ScanStepRowHeight)
+            .height(rowHeight)
             .clearAndSetSemantics { contentDescription = description }
             .drawBehind {
                 // The running step gets a calm, rounded tint. A light band sweeping across the row looked like a
