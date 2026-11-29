@@ -45,9 +45,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
@@ -95,6 +95,9 @@ private val ScanRadarBlockHeight = ScanRadarSize + 40.dp
 private val ScanStepRowHeight = 48.dp
 private val ScanStepListHeight = ScanStepRowHeight * SCAN_STEPS.size
 private val ScanCancelReserve = 64.dp
+
+/** One turn of the ring on the running step: slow enough to read as "working", not as an alarm. */
+private const val ScanStepTurnMillis = 1400
 
 @OptIn(FlowPreview::class)
 @Composable
@@ -152,7 +155,7 @@ fun ScanScreen(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            tween(durationMillis = SpyMotion.Hero, easing = LinearEasing),
+            tween(durationMillis = ScanStepTurnMillis, easing = LinearEasing),
             RepeatMode.Restart,
         ),
         label = "scan-step-shimmer-phase",
@@ -405,19 +408,16 @@ private fun ScanStepLine(label: String, done: Boolean, active: Boolean, shimmer:
             .height(ScanStepRowHeight)
             .clearAndSetSemantics { contentDescription = description }
             .drawBehind {
-                if (active && shimmer >= 0f) {
-                    val band = size.width * 0.4f
-                    val x = -band + (size.width + band) * shimmer
-                    drawRect(
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                SpyColors.Amber.copy(alpha = 0.16f),
-                                Color.Transparent,
-                            ),
-                            startX = x,
-                            endX = x + band,
-                        ),
+                // The running step gets a calm, rounded tint. A light band sweeping across the row looked like a
+                // drawing error on real phones.
+                if (active && !done) {
+                    val out = 8.dp.toPx()
+                    val inset = 4.dp.toPx()
+                    drawRoundRect(
+                        color = SpyColors.Amber.copy(alpha = 0.08f),
+                        topLeft = Offset(-out, inset),
+                        size = Size(size.width + 2 * out, size.height - 2 * inset),
+                        cornerRadius = CornerRadius(12.dp.toPx()),
                     )
                 }
             },
@@ -425,8 +425,11 @@ private fun ScanStepLine(label: String, done: Boolean, active: Boolean, shimmer:
     ) {
         Canvas(Modifier.size(24.dp)) {
             val stroke = 1.75.dp.toPx()
+            // With motion the running step shows an arc that travels round a quiet ring; without, a full amber ring.
+            val turning = active && !done && shimmer >= 0f
             val ring = when {
                 done -> SpyColors.Clear
+                turning -> SpyColors.Border
                 active -> SpyColors.Amber
                 else -> SpyColors.Border
             }
@@ -435,6 +438,17 @@ private fun ScanStepLine(label: String, done: Boolean, active: Boolean, shimmer:
                 radius = size.minDimension / 2f - stroke / 2f,
                 style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
+            if (turning) {
+                drawArc(
+                    color = SpyColors.Amber,
+                    startAngle = shimmer * 360f - 90f,
+                    sweepAngle = 110f,
+                    useCenter = false,
+                    topLeft = Offset(stroke / 2f, stroke / 2f),
+                    size = Size(size.width - stroke, size.height - stroke),
+                    style = Stroke(width = stroke, cap = StrokeCap.Round),
+                )
+            }
             if (trim <= 0f) return@Canvas
             val start = Offset(6.2.dp.toPx(), 12.4.dp.toPx())
             val knee = Offset(10.2.dp.toPx(), 16.2.dp.toPx())

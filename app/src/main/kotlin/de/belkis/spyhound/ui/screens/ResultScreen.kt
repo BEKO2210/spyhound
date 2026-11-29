@@ -14,6 +14,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -47,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -77,6 +81,7 @@ import de.belkis.spyhound.scan.GapFix
 import de.belkis.spyhound.scan.Guidance
 import de.belkis.spyhound.scan.GuidanceAction
 import de.belkis.spyhound.scan.Lead
+import de.belkis.spyhound.scan.LeadAbilities
 import de.belkis.spyhound.scan.Report
 import de.belkis.spyhound.scan.TimeRange
 import de.belkis.spyhound.scan.Verdict
@@ -395,6 +400,8 @@ private sealed interface ResultEntry {
         val actionTarget: String? = null,
         /** The gap's own remedy, so "set up deep check" opens what this gap needs. */
         val gapFix: GapFix? = null,
+        /** What the app may do, shown on the closed card so nobody has to open every card to compare apps. */
+        val abilities: List<String> = emptyList(),
     ) : ResultEntry
 }
 
@@ -481,7 +488,7 @@ private fun Finding.entry(): ResultEntry.Card {
 
 private fun Lead.entry(): ResultEntry.Card {
     val (headline, pkg) = splitResultHeadline(where)
-    return ResultEntry.Card(check, headline, pkg, detail, guidanceFor(this), actionTarget = where)
+    return ResultEntry.Card(check, headline, pkg, detail, guidanceFor(this), actionTarget = where, abilities = LeadAbilities.of(this))
 }
 
 private fun Gap.entry() = ResultEntry.Card(check, detail, null, null, guidanceFor(this), gapFix = fix)
@@ -495,6 +502,8 @@ private fun GuidanceCard(entry: ResultEntry.Card, onGapFix: (GapFix) -> Unit, on
     val meaning = stringResource(guidanceStringId(entry.guidance.meaningKey))
     val steps = stringResource(guidanceStringId(entry.guidance.stepsKey))
     val stateLabel = stringResource(if (open) R.string.result_collapse else R.string.result_expand)
+    val abilitiesLabel = entry.abilities.takeIf { it.isNotEmpty() }
+        ?.let { stringResource(R.string.result_abilities, it.joinToString(", ")) }
     val chevronRotation by animateFloatAsState(
         if (open) 180f else 0f,
         tween(if (reduced) 0 else SpyMotion.Element, easing = SpyMotion.Enter),
@@ -507,7 +516,7 @@ private fun GuidanceCard(entry: ResultEntry.Card, onGapFix: (GapFix) -> Unit, on
                     .clickable(role = Role.Button) { open = !open }
                     .semantics {
                         contentDescription = joinAccessibilitySentenceParts(
-                            listOf(entry.area, entry.headline, stateLabel),
+                            listOfNotNull(entry.area, entry.headline, abilitiesLabel, stateLabel),
                         )
                         stateDescription = stateLabel
                     }
@@ -528,6 +537,7 @@ private fun GuidanceCard(entry: ResultEntry.Card, onGapFix: (GapFix) -> Unit, on
                             color = SpyColors.IvoryMuted,
                         )
                     }
+                    if (entry.abilities.isNotEmpty()) AbilityMarks(entry.abilities)
                 }
                 Spacer(Modifier.width(8.dp))
                 Icon(
@@ -576,6 +586,32 @@ private fun GuidanceCard(entry: ResultEntry.Card, onGapFix: (GapFix) -> Unit, on
         }
     }
 }
+
+/** Small marks under the app name. They wrap, so a long list grows the card instead of being cut off. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AbilityMarks(abilities: List<String>) {
+    FlowRow(
+        Modifier.padding(top = 8.dp).testTag(ABILITY_MARKS_TAG),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        abilities.forEach { ability ->
+            Text(
+                ability,
+                style = MaterialTheme.typography.labelMedium,
+                color = SpyColors.Ivory,
+                modifier = Modifier
+                    .drawBehind {
+                        drawRoundRect(SpyColors.Amber.copy(alpha = 0.14f), cornerRadius = CornerRadius(8.dp.toPx()))
+                    }
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
+internal const val ABILITY_MARKS_TAG = "ability-marks"
 
 private fun GuidanceAction.label(): Int = when (this) {
     GuidanceAction.APP_INFO -> R.string.result_app_info

@@ -385,6 +385,7 @@
     <string name="result_meaning">What does this mean?</string>
     <string name="result_steps">What can I do?</string>
     <string name="result_expand">Expand</string>
+    <string name="result_abilities">Can: %1$s</string>
     <string name="result_collapse">Collapse</string>
     <string name="result_app_info">Open app info</string>
     <string name="result_security">Open security settings</string>

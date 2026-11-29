@@ -289,6 +289,37 @@ class ScreenshotTest(private val language: String, private val device: Device) {
         )
     }
 
+    /** App leads with their marks on the closed cards: which app may do what, without opening anything. */
+    @Test
+    fun resultAbilities() = shot("result_abilities", scrollToEnd = true, scrollSwipes = 1, twoColumn = true) {
+        val texts = if (language == "de") de.belkis.spyhound.scan.TextsDe else de.belkis.spyhound.scan.TextsEn
+        val apps = listOf(
+            de.belkis.spyhound.scan.AppRecord(
+                "com.example.listen", "Listener", installer = null, accessibility = true, notificationAccess = true,
+                grantedPermissions = setOf(
+                    "android.permission.RECORD_AUDIO", "android.permission.ACCESS_FINE_LOCATION",
+                    "android.permission.READ_SMS", "android.permission.READ_CONTACTS",
+                ),
+            ),
+            de.belkis.spyhound.scan.AppRecord(
+                "com.example.cam", "Camera Tool", installer = null, grantedPermissions = setOf("android.permission.CAMERA"),
+            ),
+            de.belkis.spyhound.scan.AppRecord("com.example.keeper", "Keeper", installer = "com.android.vending", deviceAdmin = true),
+            de.belkis.spyhound.scan.AppRecord("com.example.hidden", "Quiet", installer = null, hiddenFromLauncher = true),
+        )
+        val check = de.belkis.spyhound.scan.AppAnalyzer.analyze(
+            apps, de.belkis.spyhound.ioc.IocSet(emptyList()), "de.belkis.spyhound", texts,
+        )
+        ResultScreen(
+            report = de.belkis.spyhound.scan.Report(
+                java.time.Instant.parse("2026-11-02T11:59:00Z").toEpochMilli(),
+                java.time.Instant.parse("2026-11-02T12:00:00Z").toEpochMilli(),
+                de.belkis.spyhound.scan.AccessLevel.APP, 7850, 26, 0, listOf(check), "Example",
+            ),
+            onShare = {}, onRescan = {}, onGapFix = {}, onBugreport = {}, onHelp = {},
+        )
+    }
+
     @Test
     fun resultMalware() = shot("result_malware", twoColumn = true) {
         val dir = java.io.File("src/main/assets/iocs")

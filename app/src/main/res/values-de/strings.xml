@@ -385,6 +385,7 @@
     <string name="result_meaning">Was bedeutet das?</string>
     <string name="result_steps">Was kann ich tun?</string>
     <string name="result_expand">Aufklappen</string>
+    <string name="result_abilities">Darf: %1$s</string>
     <string name="result_collapse">Zuklappen</string>
     <string name="result_app_info">App-Info öffnen</string>
     <string name="result_security">Sicherheitseinstellungen öffnen</string>
