@@ -1,0 +1,1 @@
+Setting up the deep check: if notifications for Spyhound are off, the app now says so and leads straight to the switch. Before, the setup waited silently for the pairing-code notification that never came. "Allow" on the start screen opens the settings when Android no longer shows its dialog. Tracker list updated (as of 2026-12-02).

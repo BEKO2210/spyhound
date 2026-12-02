@@ -1,0 +1,1 @@
+Tiefe Prüfung einrichten: Sind Benachrichtigungen für Spyhound aus, sagt die App das jetzt und führt direkt zum Schalter. Vorher wartete die Einrichtung stumm auf die Benachrichtigung für den Kopplungscode, die nie kam. „Erlauben“ am Start öffnet die Einstellungen, wenn Android keinen Dialog mehr zeigt. Tracker-Liste aktualisiert (Stand 2026-12-02).

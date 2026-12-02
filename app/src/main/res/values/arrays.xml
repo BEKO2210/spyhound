@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="info_whats_new_items">
+        <item>Setting up the deep check: if notifications are off, Spyhound now says so and leads straight to the switch. Before, the setup waited silently for a notification that never came</item>
+        <item>“Allow” for notifications opens the settings when Android no longer shows its dialog</item>
         <item>In the result, every app card shows right away what the app may do – such as microphone, location or accessibility</item>
         <item>The scan display is calmer, and shorter phones show all five steps</item>
-        <item>Start and result show how old the lists are. If they are more than 90 days old, a calm note says so</item>
-        <item>“Load sources” names the reason when it fails: no connection, server, storage or checksum</item>
-        <item>An app installed over the cable that names an app store as its source is now recognised as a lead</item>
-        <item>If no app can open a link, Spyhound says so instead of closing. On start it no longer asks for notifications</item>
+        <item>Start and result show how old the lists are</item>
     </string-array>
     <!-- Start screen banner. Order is fixed: offline, stays on device, count (%1$s indicators, %2$d sources),
          sources (%1$s names), short sources variant, open source. -->

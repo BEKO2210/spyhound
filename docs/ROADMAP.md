@@ -295,7 +295,8 @@ Belege je Paket; die abgehakten Einträge stehen weiter unten bei ihrem Fundtag.
   zeigt „Notifications are off“ mit Knopf; Tipp öffnet `Settings$AppNotificationSettingsActivity` von Spyhound; nach
   dem Einschalten `granted=true`, zurück in Spyhound ist die Karte weg und 1 Spyhound-Benachrichtigung aktiv
   (vorher 0).
-- [ ] Danach 0.3.20 (braucht Belkis' OK).
+- [x] Ganzer Weg am A15 (2026-12-02): Belkis tippte den Code in die Benachrichtigung, Assistent zeigt „Deep check is
+  ready“, Kopplungs-Benachrichtigung danach weg, kein Absturz im Protokoll.
 
 ## Release 0.3.19 (2026-11-29) – Rechte auf der App-Karte, ruhige Scan-Anzeige, alle Schritte auf kurzen Handys
 - [x] Veröffentlicht nach Belkis' OK („Veröffentliche 0.3.19 ausdrücklich“):
