@@ -283,6 +283,19 @@ Belege je Paket; die abgehakten Einträge stehen weiter unten bei ihrem Fundtag.
 - [ ] CI-Wiederholung hat noch keinen echten 429 erlebt. Abnahme: ein Lauf, der wegen 429 wartet und dann grün wird.
 - [x] 08cf24a Abgestürzte Root-Shell: eigene Lücke `ROOT_RETRY` mit Text und Knopf „Root anfragen“ (GuidanceTest).
 
+## Release 0.3.20 (2026-12-03) – Kopplung sagt, wenn Benachrichtigungen aus sind
+- [x] Veröffentlicht nach Belkis' OK: github.com/BEKO2210/spyhound/releases/tag/v0.3.20, Tag-Commit 46e6f9b.
+  APK-SHA-256 3583aa25c721757fb49effe0cb15eeba4cf810d8511371fc5c5b61e5b4144a11, Signatur 2ae3bd1b… wie bisher, Rechte
+  identisch zu 0.3.19, `REPRODUCIBLE: 473 files identical`, Download gegen SHA256SUMS geprüft. StevenBlack-Pin neu
+  (eine Domain), Stand der Listen 2026-12-02.
+- [x] Tab S9 Ultra: 0.3.20 als Update über 0.3.10 installiert, Prozess gestartet und am Leben, kein Spyhound-Absturz
+  im Protokoll. Die Oberfläche wurde nicht angesehen: Auf Tablet und A15 lief gleichzeitig ein Ordo-Test, darum
+  dort nichts angetippt. Der Fix selbst ist am A15 mit dem Build aus d43b10c belegt (siehe unten).
+- [ ] CI-Lauf 46990679389 war im ersten Versuch rot: „Plugin org.jetbrains.kotlin.plugin.compose 2.4.10 was not found“
+  nach 11 s, zweiter Versuch grün ohne Änderung. `scripts/ci-gradle.sh` wiederholt nur bei „429“ im Text und erkennt
+  diesen Fall nicht. Abnahme: Wiederholung auch bei „was not found in any of the following sources“ für Plugins,
+  höchstens zweimal; ein echter Tippfehler in der Plugin-Version bleibt rot.
+
 ## Fund 2026-11-29 (Belkis am A15: „ich kann keinen Deep-Scan machen“) – Kopplung ohne Benachrichtigung
 - [x] Ursache am Gerät gelesen: `POST_NOTIFICATIONS: granted=false, USER_FIXED`, WLAN-Debugging an, 0 aktive
   Spyhound-Benachrichtigungen. Nach zwei Ablehnungen zeigt Android keinen Dialog mehr; Spyhound postete den
@@ -705,6 +718,10 @@ Beleg Nachtrunde 1: 1186e7d, 114 Tests grün, Release-Build mit Prüfsummen grü
       Pflichtangaben) – plus: externe Links (Hilfe, GitHub Sponsors) öffnen nur auf Tipp den Browser.
 
 ## Genom (was wir gelernt haben – nie löschen, nur verfeinern)
+- CI-Ergebnis erst lesen, dann taggen: nie in einer Befehlskette. Ein roter Lauf hinter einem `;` setzte am
+  2026-12-03 den Tag lokal, bevor das Ergebnis gelesen war (nichts gepusht, aber knapp).
+- Vor `uiautomator dump` auf einem Gerät prüfen, ob dort schon ein fremder Test läuft: Zwei UiAutomation-Verbindungen
+  schließen sich aus, der zweite Aufruf stürzt ab und kann den fremden Test stören. (2026-12-03, Tab S9, Ordo-Test)
 - Ein Recht, von dem ein Ablauf abhängt, kann dauerhaft abgelehnt sein: Android antwortet dann sofort und ohne Dialog.
   Jeder solche Ablauf braucht eine sichtbare Meldung und den Weg in die Einstellungen, sonst wartet er stumm.
   (2026-11-29, A15: Kopplungscode-Benachrichtigung)
