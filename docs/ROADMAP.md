@@ -291,9 +291,10 @@ Belege je Paket; die abgehakten Einträge stehen weiter unten bei ihrem Fundtag.
   „Benachrichtigungen erlauben“; zeigt Android keinen Dialog, öffnet der Knopf die Benachrichtigungs-Einstellungen
   von Spyhound. Gleiches für „Erlauben“ am Start; nach der Rückkehr stimmt die Anzeige. NotificationAskTest
   (Entscheidung, Ziel der Einstellungen, Karte da/weg, Knopf ruft).
-- [ ] Gerätebeleg offen: A15 hat den Build; während des Tests war Belkis selbst am Gerät, darum nichts angetippt.
-  Abnahme: Karte sichtbar, Knopf öffnet Einstellungen, nach dem Einschalten erscheint die Kopplungs-Benachrichtigung
-  und die Karte verschwindet.
+- [x] Gerätebeleg (Galaxy A15, 2026-12-02, Build aus d43b10c, Recht stand auf `granted=false, USER_FIXED`): Assistent
+  zeigt „Notifications are off“ mit Knopf; Tipp öffnet `Settings$AppNotificationSettingsActivity` von Spyhound; nach
+  dem Einschalten `granted=true`, zurück in Spyhound ist die Karte weg und 1 Spyhound-Benachrichtigung aktiv
+  (vorher 0).
 - [ ] Danach 0.3.20 (braucht Belkis' OK).
 
 ## Release 0.3.19 (2026-11-29) – Rechte auf der App-Karte, ruhige Scan-Anzeige, alle Schritte auf kurzen Handys
