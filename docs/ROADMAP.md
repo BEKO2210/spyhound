@@ -291,10 +291,14 @@ Belege je Paket; die abgehakten Einträge stehen weiter unten bei ihrem Fundtag.
 - [x] Tab S9 Ultra: 0.3.20 als Update über 0.3.10 installiert, Prozess gestartet und am Leben, kein Spyhound-Absturz
   im Protokoll. Die Oberfläche wurde nicht angesehen: Auf Tablet und A15 lief gleichzeitig ein Ordo-Test, darum
   dort nichts angetippt. Der Fix selbst ist am A15 mit dem Build aus d43b10c belegt (siehe unten).
-- [ ] CI-Lauf 46990679389 war im ersten Versuch rot: „Plugin org.jetbrains.kotlin.plugin.compose 2.4.10 was not found“
+- [x] CI-Lauf 46990679389 war im ersten Versuch rot: „Plugin org.jetbrains.kotlin.plugin.compose 2.4.10 was not found“
   nach 11 s, zweiter Versuch grün ohne Änderung. `scripts/ci-gradle.sh` wiederholt nur bei „429“ im Text und erkennt
   diesen Fall nicht. Abnahme: Wiederholung auch bei „was not found in any of the following sources“ für Plugins,
   höchstens zweimal; ein echter Tippfehler in der Plugin-Version bleibt rot.
+  Erledigt 2026-12-17: `ci-gradle.sh` wiederholt bei „Plugin [id: …] was not found in any of the following sources“
+  höchstens zweimal (429 weiter bis dreimal), `scripts/test_ci_gradle.sh` 8/8 grün mit nachgebautem Gradle (u. a.
+  „Tippfehler bleibt nach 3 Läufen rot“), läuft als erster CI-Schritt. Gleicher Fehler traf auch Lauf 46992520466
+  (3b9c423) auf main. Offen: ein echter CI-Lauf, der so wiederholt und grün wird.
 
 ## Fund 2026-11-29 (Belkis am A15: „ich kann keinen Deep-Scan machen“) – Kopplung ohne Benachrichtigung
 - [x] Ursache am Gerät gelesen: `POST_NOTIFICATIONS: granted=false, USER_FIXED`, WLAN-Debugging an, 0 aktive
