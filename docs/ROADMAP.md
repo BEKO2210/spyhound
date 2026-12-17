@@ -41,7 +41,7 @@ Saat für danach (wird zum Punkt mit Abnahme, sobald es dran ist):
 ## Kompass (aktuelle Schwerpunkte, neu geordnet 2026-11-29 mit Release 0.3.19)
 1. **Weg zu 1.0** – Gerätebreite läuft (S21 Ultra, Tab A8 neu; TABWEE W90 offen), TalkBack-Durchgang, Feldtest mit 3 Personen; F-Droid erst ab 2027-02-01 wieder einreichen (3-Monats-Regel).
 2. **Nach 0.3.19** – Gerätebelege der Runde vom 28.11. sind da (A15, 2026-11-29). Offen bleiben nur Belege, für die ein Gerät fehlt: mDNS-Mitschnitt auf Android 17, echter 429 in der CI, TABWEE W90. Rückmeldungen zur neuen Scan-Anzeige und zu den Rechte-Marken abwarten.
-3. **Virenschutz-Quellen** – MalwareBazaar 10.152 Hashes (Abruf 2026-11-28); nächstes Wochen-Update ab 2026-12-05. Positivliste wächst mit jedem Gerät.
+3. **Virenschutz-Quellen** – MalwareBazaar 10.252 Hashes (Abruf 2026-12-17 über die API: +100, 0 entfernt; der Voll-Export braucht den Schlüssel in der Adresse und lief darum nicht); nächstes Wochen-Update ab 2026-12-24. Positivliste wächst mit jedem Gerät.
 4. **Rückmeldungen** – Issue #3: Damadori hält Format v1 für ausreichend (2026-11-20); Antwort/Schließen nach Belkis' OK.
 
 ## Audit 0.3.13 (2026-11-05) – offene Punkte mit Abnahmekriterium
