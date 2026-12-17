@@ -27,12 +27,12 @@
     "id": "phishing-database-domains",
     "name": "Phishing-Domains (aktiv)",
     "repo": "Phishing-Database/Phishing.Database",
-    "commit": "12a20bf8dd2b7e78d9d38fc12b3e5c970f79d1a7",
+    "commit": "ffc62fab490ea3c6570001d6af8191e93ee9729e",
     "path": "phishing-domains-ACTIVE.txt",
     "format": "domain-list",
     "cite": "Phishing.Database (MIT)",
     "category": "phishing",
     "family": "Phishing",
-    "sha256": "70c6c2e24e6b3484e7ace27b079723e55937bc1f4cbd98bea38a472ec8e37326"
+    "sha256": "3e9ed4421128e8e39a69e809ac48e3bbf6451b0b908c22248ff8b1f7cb7bfc25"
   }
 ]

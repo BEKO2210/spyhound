@@ -174,10 +174,10 @@ therefore leaves both out of the APK.
      ad5020ba0e0a979970486b57b883aba0925f2801 (bundled)
      Copyright (c) 2018 Perflyst
    - StevenBlack/hosts, data/StevenBlack/hosts (only this MIT file, not the unified hosts file), commit
-     6d56ab44f2b3d27de062b5194eb51bcd8115a773 (bundled)
+     a487e56cbcf32ba9ee9b52183d45361d289b5c12 (bundled)
      Copyright (c) Steven Black
    - Phishing-Database/Phishing.Database, phishing-domains-ACTIVE.txt, commit
-     12a20bf8dd2b7e78d9d38fc12b3e5c970f79d1a7 (downloaded on the device only)
+     ffc62fab490ea3c6570001d6af8191e93ee9729e (downloaded on the device only)
      Copyright (c) 2018-2025 Mitchell Krog, Nissar Chababy, Phishing.Database Contributors
 
 8. abuse.ch MalwareBazaar, Android hash subset (loaded on source update, not bundled)
