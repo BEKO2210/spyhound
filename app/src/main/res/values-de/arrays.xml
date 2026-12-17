@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="info_whats_new_items">
+        <item>Neue Listen: 100 weitere Fingerabdrücke bekannter Schadsoftware (abuse.ch MalwareBazaar, jetzt 10.252) und die Phishing-Liste vom 10.12.2026. Stand der Listen: 17.12.2026</item>
         <item>Tiefe Prüfung einrichten: Sind Benachrichtigungen aus, sagt Spyhound das jetzt und führt direkt zum Schalter. Vorher wartete die Einrichtung stumm auf eine Benachrichtigung, die nie kam</item>
         <item>„Erlauben“ bei Benachrichtigungen öffnet die Einstellungen, wenn Android keinen Dialog mehr zeigt</item>
         <item>Im Ergebnis steht auf jeder App-Karte sofort, was die App darf – etwa Mikrofon, Standort oder Bedienungshilfe</item>
-        <item>Die Prüf-Anzeige ist ruhiger, und auf kürzeren Handys sind alle fünf Schritte zu sehen</item>
-        <item>Start und Ergebnis zeigen den Stand der Listen</item>
     </string-array>
     <string-array name="start_statements">
         <item>Offline-Analyse auf bekannte Spyware</item>

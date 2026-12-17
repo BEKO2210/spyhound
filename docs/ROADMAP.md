@@ -283,6 +283,15 @@ Belege je Paket; die abgehakten Einträge stehen weiter unten bei ihrem Fundtag.
 - [ ] CI-Wiederholung hat noch keinen echten 429 erlebt. Abnahme: ein Lauf, der wegen 429 wartet und dann grün wird.
 - [x] 08cf24a Abgestürzte Root-Shell: eigene Lücke `ROOT_RETRY` mit Text und Knopf „Root anfragen“ (GuidanceTest).
 
+## Release 0.3.21 (vorbereitet 2026-12-17) – neue Listen
+- [x] Release-Commit: versionCode 26 / 0.3.21, „Was ist neu“ DE/EN, fastlane-Changelog 26, Stand der Listen
+  2026-12-17. Inhalt: MalwareBazaar 10.252 Hashes (+100), Phishing.Database ffc62fab (2026-12-10), CI-Wiederholung bei
+  „Plugin … was not found“ (Ursache ist ein verdeckter 429 von Maven Central, in der Cloud mit
+  `--refresh-dependencies` gesehen). 473 Tests, Lint, Bildvergleich grün.
+- [ ] Signieren und veröffentlichen auf pop-os (Schlüssel nur dort). Abnahme wie 0.3.20: Tag v0.3.21 auf dem
+  Release-Commit, APK + SHA256SUMS, Signatur 2ae3bd1b…, Rechte identisch zu 0.3.20, `REPRODUCIBLE`, Download gegen
+  SHA256SUMS geprüft.
+
 ## Release 0.3.20 (2026-12-03) – Kopplung sagt, wenn Benachrichtigungen aus sind
 - [x] Veröffentlicht nach Belkis' OK: github.com/BEKO2210/spyhound/releases/tag/v0.3.20, Tag-Commit 46e6f9b.
   APK-SHA-256 3583aa25c721757fb49effe0cb15eeba4cf810d8511371fc5c5b61e5b4144a11, Signatur 2ae3bd1b… wie bisher, Rechte
